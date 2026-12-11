@@ -20,6 +20,7 @@ button{background:#a4ff00;color:#000;font-weight:bold;cursor:pointer}
 button.search{background:#fff;color:#000}
 button.details{background:#a4ff00;color:#000;margin-top:8px}
 button.trailer{background:#ff0000;color:#fff;margin-top:8px}
+button.moviebox{background:#ff8800;color:#fff;margin-top:8px}
 .suggest{background:#222;border-radius:10px;display:none;margin-top:2px;border:1px solid #a4ff00;overflow:hidden}
 .suggest div{padding:10px;border-bottom:1px solid #333;cursor:pointer;display:flex;gap:10px;align-items:center;text-align:left}
 .suggest img{width:45px;height:65px;object-fit:cover;object-position:center;border-radius:6px;background:#111;flex-shrink:0}
@@ -59,7 +60,7 @@ button.trailer{background:#ff0000;color:#fff;margin-top:8px}
 <body>
 
 <div style="display:flex;justify-content:space-between;align-items:center">
-<span style="color:#666;font-size:13px">v19.0</span>
+<span style="color:#666;font-size:13px">v21.0 - مرتبط بـ Movie Box</span>
 <button class="dev-btn" onclick="openDev()">👨‍💻 المطورين</button>
 </div>
 
@@ -78,7 +79,7 @@ button.trailer{background:#ff0000;color:#fff;margin-top:8px}
 
 <div class="card">
 <label>اسم الفيلم أو المسلسل أو الأنمي أو الكرتون أو اللعبة</label>
-<input id="nameInput" placeholder="اكتب أي شيء... Avengers أو It أو Loki..." autocomplete="off" oninput="showSuggest(this.value)">
+<input id="nameInput" placeholder="اكتب أي شيء... GTA 6 أو Loki أو It..." autocomplete="off" oninput="showSuggest(this.value)">
 <div id="suggest" class="suggest"></div>
 <select id="typeInput">
 <option value="فيلم">🎬 فيلم</option>
@@ -122,6 +123,7 @@ button.trailer{background:#ff0000;color:#fff;margin-top:8px}
 <div id="detailSeries" class="series-info" style="display:none;text-align:center"></div>
 <div id="detailElapsed" class="elapsed" style="text-align:center"></div>
 <button class="trailer" onclick="openTrailer()">🎬 عرض الإعلان الرسمي</button>
+<button class="moviebox" onclick="openMovieBox(curName)">📦 شاهد في Movie Box</button>
 <h3 style="color:#a4ff00;margin-top:15px">📖 القصة</h3>
 <div id="detailStory" class="story"></div>
 <h3 style="color:#a4ff00;margin-top:15px">🎭 طاقم التمثيل</h3>
@@ -163,7 +165,9 @@ addDB("Game of Thrones","مسلسل أجنبي","2011-04-17","https://image.tmdb
 addDB("الحشاشين","مسلسل عربي","2024-03-11","","قصة حسن الصباح مؤسس جماعة الحشاشين.","Karim Abdel Aziz","Hassan Sabbah","Fathy Abdel Wahab","Zaid","Nicolas Mouawad","Omar Khayyam",1,30);
 addDB("العتاولة","مسلسل عربي","2024-03-11","","شقيقان يعملان في السرقة ويحاولان التوبة.","Ahmed El Sakka","Nassar","Tarek Lotfy","Khedr","Zeinab","Hanna",1,30);
 addDB("جعفر العمدة","مسلسل عربي","2023-03-23","","جعفر العمدة يبحث عن ابنه المختطف.","Mohamed Ramadan","Jaafar","Hala Sedky","Safaa","Zeinab El Askary","Widad",1,30);
-addDB("GTA 6","لعبة","2026-05-26","","عودة سلسلة جراند ثيفت أوتو إلى فايس سيتي.","Lucia","Lucia","Jason","Jason","Rockstar","Studio",0,0);
+addDB("GTA 6","لعبة","2026-05-26","https://cdn.manadopositif.id/media/images/2026/11/0f6uKy2LoA.jpeg?location=1&width=&height=&quality=90&fit=1","عودة سلسلة جراند ثيفت أوتو إلى فايس سيتي، لوسيا وجيسون في مدينة ليونيدا.","Lucia","Lucia","Jason","Jason","Rockstar","Studio",0,0);
+addDB("Grand Theft Auto VI","لعبة","2026-05-26","https://cdn.manadopositif.id/media/images/2026/11/0f6uKy2LoA.jpeg?location=1&width=&height=&quality=90&fit=1","عودة سلسلة جراند ثيفت أوتو إلى فايس سيتي، لوسيا وجيسون في مدينة ليونيدا.","Lucia","Lucia","Jason","Jason","Rockstar","Studio",0,0);
+addDB("Grand Theft Auto V","لعبة","2013-09-17","https://upload.wikimedia.org/wikipedia/en/a/a5/Grand_Theft_Auto_V.png","ثلاثة مجرمين في لوس سانتوس.","Michael","Michael","Franklin","Franklin","Trevor","Trevor",0,0);
 addDB("Poppy Playtime","لعبة","2021-10-12","","لعبة رعب، تعود للمصنع لتكتشف سر اختفاء الموظفين.","Huggy Wuggy","الوحش الأزرق","Mommy Long Legs","الوحش الوردي","Kissy Missy","الوحش الوردي",0,0);
 addDB("Poppy Playtime Chapter 4","لعبة","2025-01-30","","الفصل الرابع من بوبي بلاي تايم.","Doey the Doughman","دووي","Yarnaby","يارنابي","Poppy","بوبي",0,0);
 
@@ -182,7 +186,7 @@ var localMatches = [];
 var posterCache = {};
 var wikiPosters = {};
 var fetchingPosters = {};
-var BLOCKED = ["italy","france","germany","spain","egypt","sudan","china","japan","india","brazil","canada","australia","russia","turkey","iran","iraq","syria","lebanon","jordan","palestine","israel","greece","portugal","netherlands","belgium","switzerland","austria","sweden","norway","denmark","finland","poland","ukraine","mexico","argentina","chile","colombia","peru","venezuela","kenya","ethiopia","nigeria","south africa"];
+var BLOCKED = ["italy","france","germany","spain","egypt","sudan","china","japan","india","brazil","canada","australia","russia","turkey","iran","iraq","syria","lebanon","jordan","palestine","israel","greece","portugal","netherlands","belgium","switzerland","austria","sweden","norway","denmark","finland","poland","ukraine","mexico","argentina","chile","colombia","peru","venezuela","kenya","ethiopia","nigeria","south africa","gta gang","gta mycar","gtap","gta' language"];
 
 function cleanName(n){ return (n||"").replace(/\s*\(.*\)\s*/g,"").trim(); }
 function baseName(n){
@@ -193,6 +197,7 @@ function baseName(n){
 function guessTypeFromName(n){
   var low = (n||"").toLowerCase();
   if(low.indexOf("tv series")!==-1 || low.indexOf("season")!==-1 || low.indexOf("tv show")!==-1) return "مسلسل أجنبي";
+  if(low.indexOf("video game")!==-1) return "لعبة";
   if(low.indexOf("مسلسل")!==-1) return "مسلسل عربي";
   return null;
 }
@@ -200,6 +205,41 @@ function isBlockedWiki(n){
   var low = (n||"").toLowerCase().trim();
   if(BLOCKED.indexOf(low)!==-1) return true;
   return false;
+}
+function isValidWikiTitle(title, query){
+  var t = (title||"").toLowerCase().trim();
+  var q = (query||"").toLowerCase().trim();
+  if(isBlockedWiki(title)) return false;
+  if(t === q) return true;
+  if(t.indexOf(q + " (") === 0) return true;
+  if(t.indexOf("(film)")!==-1) return true;
+  if(t.indexOf("(tv series)")!==-1) return true;
+  if(t.indexOf("(video game)")!==-1) return true;
+  if(t.indexOf("(anime)")!==-1) return true;
+  if(t.indexOf("(manga)")!==-1) return true;
+  if(t.indexOf("(cartoon)")!==-1) return true;
+  if(t.indexOf("season")!==-1) return true;
+  if(t.indexOf("(tv)")!==-1) return true;
+  return false;
+}
+
+// ربط Movie Box - يفتح التطبيق ويبحث عن نفس الاسم، وإذا لم يكن مثبتا يفتح Google Play
+function openMovieBox(name){
+  if(!name){ name = document.getElementById('nameInput').value; }
+  if(!name){ alert('اكتب اسم الفيلم أولا'); return; }
+  var q = encodeURIComponent(name);
+  var fallback = 'https://play.google.com/store/search?q=' + encodeURIComponent('Movie Box') + '&c=apps';
+  // حاول فتح تطبيق Movie Box (الحزمة الأكثر انتشارا)
+  var intentUrl = 'intent://search/' + q + '#Intent;scheme=moviebox;package=com.enjoy.moviebox;S.browser_fallback_url=' + encodeURIComponent(fallback) + ';end';
+  try { window.location.href = intentUrl; } catch(e) {}
+  // بعد ثانية، افتح بحث Google عن الفيلم في Movie Box كبديل
+  setTimeout(function(){
+    window.open('https://www.google.com/search?q=' + q + '+Movie+Box+watch', '_blank');
+  }, 1200);
+}
+function openMovieBoxFromItem(idx){
+  var it = items[idx];
+  if(it) openMovieBox(it.name);
 }
 
 function openDev(){ document.getElementById('devModal').style.display='flex'; }
@@ -265,7 +305,6 @@ function fetchTrailer(id, mediaType){
     if(tr){ curTrailer = 'https://www.youtube.com/watch?v=' + tr.key; }
   }).catch(function(){});
 }
-// جلب غلاف لأي شيء - TMDB ثم iTunes ثم ويكيبيديا
 function fetchPosterFromTmdbTitle(title, cb){
   var clean = baseName(title);
   fetch('https://api.themoviedb.org/3/search/multi?api_key='+TMDB_KEY+'&query='+encodeURIComponent(clean)+'&language=en-US&page=1')
@@ -287,7 +326,6 @@ function fetchPosterFromTmdbTitle(title, cb){
 }
 function fetchPosterFromItunes(title, cb){
   var clean = baseName(title);
-  // iTunes يعطي غلافا لأي فيلم أو مسلسل
   fetch('https://itunes.apple.com/search?term='+encodeURIComponent(clean)+'&limit=1&media=movie&entity=movie')
   .then(function(r){ return r.json(); })
   .then(function(r){
@@ -297,7 +335,6 @@ function fetchPosterFromItunes(title, cb){
       if(cb) cb(img);
       return;
     }
-    // جرب مسلسلات
     fetch('https://itunes.apple.com/search?term='+encodeURIComponent(clean)+'&limit=1&media=tvShow&entity=tvSeason')
     .then(function(rr){ return rr.json(); })
     .then(function(rr){
@@ -416,9 +453,8 @@ function renderCombined(){
   }
   for(var w=0; w<wikiResults.length; w++){
     var wname = wikiResults[w];
-    if(isBlockedWiki(wname)) continue;
+    if(!isValidWikiTitle(wname, lastQuery)) continue;
     if(html.indexOf(wname)!==-1) continue;
-    if(wname.toLowerCase().indexOf(lastQuery)===-1 && cleanName(wname).toLowerCase().indexOf(lastQuery)===-1 && baseName(wname).toLowerCase().indexOf(lastQuery)===-1) continue;
     if(used[wname.toLowerCase()]) continue;
     if(used[cleanName(wname).toLowerCase()]) continue;
     if(used[baseName(wname).toLowerCase()]) continue;
@@ -456,10 +492,9 @@ function fetchLive(q){
   .then(function(r){ return r.json(); })
   .then(function(r){
     if(q.toLowerCase() !== lastQuery) return;
-    var titles = (r[1]||[]).filter(function(t){ return !isBlockedWiki(t); });
+    var titles = (r[1]||[]).filter(function(t){ return isValidWikiTitle(t, q); });
     if(titles.length){ wikiResults = titles; renderCombined(); }
   }).catch(function(){});
-  // لأي شيء تبحث عنه - جرب iTunes مباشرة للكلمة نفسها
   fetchPosterFromItunes(q, function(img){ if(img) renderCombinedWithWiki(); });
 }
 var missingQueue = [];
@@ -620,7 +655,7 @@ function showResult(){
   else { elapsed = '<div style="color:#aaa;font-size:13px">موعد النزول: اكتبه يدويا</div>'; }
   var se = "";
   if(isSeriesType(curType) && (curSeasons || curEpisodes)){ se = '<div class="series-info">'+seriesText(curSeasons, curEpisodes)+'</div>'; }
-  box.innerHTML = img + 'وجدنا: <b>'+curName+'</b><br>النوع: '+curType+'<br>' + elapsed + se + '<button class="details" onclick="showDetails()">التفاصيل - القصة وطاقم التمثيل</button><button class="trailer" onclick="openTrailer()">عرض الإعلان الرسمي</button><br><span style="color:#aaa;font-size:12px">اضغط إضافة لبدء العد</span>';
+  box.innerHTML = img + 'وجدنا: <b>'+curName+'</b><br>النوع: '+curType+'<br>' + elapsed + se + '<button class="details" onclick="showDetails()">التفاصيل - القصة وطاقم التمثيل</button><button class="trailer" onclick="openTrailer()">عرض الإعلان الرسمي</button><button class="moviebox" onclick="openMovieBox(curName)">📦 شاهد في Movie Box</button><br><span style="color:#aaa;font-size:12px">اضغط إضافة لبدء العد</span>';
 }
 function showDetails(){
   if(!curName){ alert('ابحث عن فيلم أولا'); return; }
@@ -666,9 +701,8 @@ function searchOnline(){
       fetch('https://en.wikipedia.org/w/api.php?action=opensearch&search='+encodeURIComponent(q)+'&limit=1&format=json&origin=*')
       .then(function(rr){ return rr.json(); })
       .then(function(rr){
-        if(rr[1] && rr[1].length){ wikiResults = rr[1]; pickWiki(0); }
+        if(rr[1] && rr[1].length){ wikiResults = rr[1].filter(function(t){ return isValidWikiTitle(t, q); }); if(wikiResults.length) pickWiki(0); else box.innerHTML = 'لم نجد. جرب كتابة الاسم بالإنجليزية كاملا.'; }
         else {
-          // حتى لو لم نجده في TMDB وويكيبيديا، جرب iTunes لأي شيء
           fetchPosterFromItunes(q, function(img){
             curName = q; curPoster = img || ""; curStory = "ابحث عن "+q+" لمعرفة قصته الكاملة.";
             curType = document.getElementById('typeInput').value;
@@ -682,7 +716,7 @@ function searchOnline(){
     fetch('https://en.wikipedia.org/w/api.php?action=opensearch&search='+encodeURIComponent(q)+'&limit=1&format=json&origin=*')
     .then(function(rr){ return rr.json(); })
     .then(function(rr){
-      if(rr[1] && rr[1].length){ wikiResults = rr[1]; pickWiki(0); }
+      if(rr[1] && rr[1].length){ wikiResults = rr[1].filter(function(t){ return isValidWikiTitle(t, q); }); if(wikiResults.length) pickWiki(0); else box.innerHTML = 'النت ضعيف. جرب مرة أخرى.'; }
       else { box.innerHTML = 'النت ضعيف. جرب مرة أخرى.'; }
     });
   });
@@ -734,19 +768,18 @@ function render(){
     }
     var poster = ""; if(it.poster){ poster = '<img class="poster" src="'+it.poster+'" onerror="onPosterError(this, \''+it.name.replace(/'/g,"")+'\')">'; }
     else {
-      // حتى العناصر القديمة بدون غلاف، جرب تجيب غلافها الآن
       (function(nm, ix){ fetchBestPoster(nm, function(src){ if(src){ items[ix].poster = src; try{ localStorage.setItem('mynova', JSON.stringify(items)); }catch(e){} render(); } }); })(it.name, idx);
       poster = '<div style="width:160px;height:230px;background:#222;border:1px solid #444;border-radius:12px;margin:10px auto;display:flex;align-items:center;justify-content:center;color:#aaa;font-size:12px">جار تحميل الغلاف...</div>';
     }
     var se = "";
     if(isSeriesType(it.type) && (it.seasons || it.episodes)){ se = '<div class="series-info">'+seriesText(it.seasons, it.episodes)+'</div>'; }
-    html += '<div class="item"><span class="badge">'+it.type+'</span>'+poster+'<h3>'+it.name+'</h3><div style="color:#aaa;font-size:13px">موعد النزول: '+it.date+'</div>'+se+c+'<button class="details" style="width:auto;padding:8px 16px" onclick="showDetailsFromItem('+idx+')">التفاصيل</button><button class="trailer" style="width:auto;padding:8px 16px" onclick="openTrailerFromItem('+idx+')">الإعلان الرسمي</button><br><button class="del" onclick="delItem('+idx+')">حذف</button></div>';
+    html += '<div class="item"><span class="badge">'+it.type+'</span>'+poster+'<h3>'+it.name+'</h3><div style="color:#aaa;font-size:13px">موعد النزول: '+it.date+'</div>'+se+c+'<button class="details" style="width:auto;padding:8px 16px" onclick="showDetailsFromItem('+idx+')">التفاصيل</button><button class="trailer" style="width:auto;padding:8px 16px" onclick="openTrailerFromItem('+idx+')">الإعلان الرسمي</button><button class="moviebox" style="width:auto;padding:8px 16px" onclick="openMovieBoxFromItem('+idx+')">📦 شاهد في Movie Box</button><br><button class="del" onclick="delItem('+idx+')">حذف</button></div>';
   }
-  if(html===""){ html = '<p style="text-align:center;color:#777">لا يوجد شيء بعد<br>جرب اكتب أي شيء: Avengers أو It أو Loki</p>'; }
+  if(html===""){ html = '<p style="text-align:center;color:#777">لا يوجد شيء بعد<br>جرب اكتب: GTA 6 أو Loki أو It</p>'; }
   document.getElementById('list').innerHTML = html;
 }
 render();
 setInterval(render,1000);
 </script>
 </body>
-</html>
+  </html>
