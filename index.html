@@ -21,7 +21,7 @@ label{font-size:13px;color:#aaa}
 .suggest div:hover{background:#333}
 .suggest img{width:45px;height:65px;object-fit:cover;border-radius:6px}
 .item{background:#0a0a0a;border:1px solid #222;padding:15px;border-radius:15px;margin-bottom:12px;text-align:center}
-.item img.poster{width:150px;height:220px;object-fit:cover;border-radius:12px;box-shadow:0 0 20px #a4ff0055;margin:10px auto;display:block}
+.item img.poster{width:160px;height:230px;object-fit:cover;border-radius:12px;box-shadow:0 0 20px #a4ff0055;margin:10px auto;display:block}
 .countdown{display:flex;justify-content:center;gap:8px;margin:12px 0;direction:ltr}
 .box{text-align:center}
 .num{font-size:28px;font-weight:bold}
@@ -33,11 +33,11 @@ label{font-size:13px;color:#aaa}
 .result{background:#1a2a1a;border:1px solid #a4ff00;padding:12px;border-radius:12px;margin:10px 0;text-align:center;display:none}
 .result img{width:130px;height:190px;object-fit:cover;border-radius:10px;margin:8px auto;display:block}
 .small{color:#aaa;font-size:12px}
-.modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.85);display:none;justify-content:center;align-items:center;z-index:999;padding:20px}
-.modal-box{background:#111;border:1px solid #a4ff00;border-radius:20px;padding:20px;width:100%;max-width:350px;text-align:center}
-.modal-box h2{color:#a4ff00}
-.dev-card{background:#1c1c1c;padding:15px;border-radius:15px;margin:12px 0}
-.wa-btn{display:block;background:#25D366;color:#fff;text-decoration:none;padding:12px;border-radius:10px;font-weight:bold;margin-top:10px}
+.modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.9);display:none;justify-content:center;align-items:center;z-index:999;padding:20px}
+.modal-box{background:#111;border:2px solid #a4ff00;border-radius:20px;padding:20px;width:100%;max-width:350px;text-align:center}
+.modal-box h2{color:#a4ff00;margin:5px}
+.dev-card{background:#1c1c1c;padding:18px;border-radius:15px;margin:15px 0}
+.wa-btn{display:block;background:#25D366;color:#fff;text-decoration:none;padding:14px;border-radius:12px;font-weight:bold;margin-top:12px;font-size:17px}
 .close-btn{background:#333;color:#fff;margin-top:10px}
 .footer{text-align:center;color:#777;font-size:13px;margin:25px 0 10px}
 .footer b{color:#a4ff00}
@@ -68,131 +68,8 @@ label{font-size:13px;color:#aaa}
 <div id="list"></div>
 <p class="footer">من تطوير <b>𝑶𝑴𝑨𝑹 𝑲𝑯𝑳𝑨𝑭 𝑨𝑳𝑳𝑨𝑯</b></p>
 
+<!-- نافذة المطورين -->
 <div id="devModal" class="modal" onclick="if(event.target==this) closeDev()">
 <div class="modal-box">
 <h2>👨‍💻 المطورين</h2>
-<p style="color:#aaa">فريق تصميم وتطوير 𝑴𝒀 𝑵𝑶𝑽𝑨</p>
-<div class="dev-card">
-<p style="color:#a4ff00;font-size:14px">من تطوير</p>
-<b>𝑶𝑴𝑨𝑹 𝑲𝑯𝑳𝑨𝑭 𝑨𝑳𝑳𝑨𝑯</b>
-<p>تصميم وتطوير التطبيق</p>
-<p style="color:#fff;font-size:16px;direction:ltr">📱 0998925910</p>
-<a class="wa-btn" href="https://wa.me/249998925910?text=مرحبا،%20أريد%20الاستفسار%20عن%20تطبيق%20MY%20NOVA" target="_blank">💬 تواصل واتساب</a>
-</div>
-<button class="close-btn" onclick="closeDev()">إغلاق ✕</button>
-</div>
-</div>
-
-<script>
-const TMDB_KEY = '04c35731a5ee918f014d0a5c8f05a40260';
-function openDev(){ document.getElementById('devModal').style.display='flex'; }
-function closeDev(){ document.getElementById('devModal').style.display='none'; }
-let items = JSON.parse(localStorage.getItem('mynova') || '[]');
-let currentPoster = '';
-let currentDate = '';
-let timer;
-let lastResults = [];
-
-async function showSuggest(q){
-  let box = document.getElementById('suggest');
-  if(q.length < 2){ box.style.display='none'; return; }
-  clearTimeout(timer);
-  timer = setTimeout(async ()=>{
-    try{
-      let url = 'https://api.themoviedb.org/3/search/multi?api_key='+TMDB_KEY+'&query='+encodeURIComponent(q)+'&language=en-US&page=1';
-      let r = await fetch(url).then(x=>x.json());
-      let res = (r.results||[]).filter(x=>x.title||x.name).slice(0,6);
-      if(!res.length){ box.style.display='none'; return; }
-      lastResults = res;
-      let html = '';
-      res.forEach((it,i)=>{
-        let name = it.title || it.name;
-        let img = it.poster_path ? 'https://image.tmdb.org/t/p/w200'+it.poster_path : '';
-        let imgTag = img ? `<img src="${img}">` : `<div style="width:45px;height:65px;background:#444;border-radius:6px"></div>`;
-        let date = it.release_date || it.first_air_date || '';
-        html += `<div onclick="pick(${i})">${imgTag}<div><span>${name}</span><br><small style="color:#aaa">${date} • ${it.media_type}</small></div></div>`;
-      });
-      box.innerHTML = html;
-      box.style.display = 'block';
-    }catch(e){ box.style.display='none'; }
-  }, 250);
-}
-
-function pick(i){
-  let it = lastResults[i];
-  let name = it.title || it.name;
-  document.getElementById('name').value = name;
-  document.getElementById('suggest').style.display = 'none';
-  currentPoster = it.poster_path ? 'https://image.tmdb.org/t/p/w500'+it.poster_path : '';
-  currentDate = it.release_date || it.first_air_date || '';
-  if(currentDate) document.getElementById('date').value = currentDate;
-  searchOnline();
-}
-
-async function searchOnline(){
-  let q = document.getElementById('name').value.trim();
-  if(!q) return alert('اكتب الاسم أولا');
-  document.getElementById('suggest').style.display='none';
-  let box = document.getElementById('result');
-  box.style.display='block';
-  box.innerHTML='⏳ جاري البحث في الإنترنت...';
-  try{
-    let url = 'https://api.themoviedb.org/3/search/multi?api_key='+TMDB_KEY+'&query='+encodeURIComponent(q)+'&language=en-US&page=1';
-    let r = await fetch(url).then(x=>x.json());
-    if(!r.results || !r.results.length) throw new Error('not found');
-    let it = r.results[0];
-    let name = it.title || it.name;
-    currentPoster = it.poster_path ? 'https://image.tmdb.org/t/p/w500'+it.poster_path : currentPoster;
-    currentDate = it.release_date || it.first_air_date || currentDate;
-    if(currentDate) document.getElementById('date').value = currentDate;
-    let imgHtml = currentPoster ? `<img src="${currentPoster}">` : '';
-    box.innerHTML = `${imgHtml}✅ وجدنا: <b>${name}</b><br>موعد النزول: <b style="color:#a4ff00">${currentDate || 'غير معروف'}</b><br><span class="small">اضغط إضافة لبدء العد</span>`;
-  }catch(e){
-    box.innerHTML = '❌ لم نجد التاريخ تلقائيا. اكتب التاريخ يدويا.<br><span class="small">جرب كتابة الاسم بالإنجليزية</span>';
-  }
-}
-function addItem(){
-  let n=document.getElementById('name').value.trim();
-  let d=document.getElementById('date').value;
-  if(!n) return alert('اكتب الاسم أولا');
-  if(!d) return alert('ابحث أولا أو اختر التاريخ');
-  items.unshift({name:n, type:document.getElementById('type').value, date:d, poster:currentPoster});
-  localStorage.setItem('mynova', JSON.stringify(items));
-  document.getElementById('name').value='';
-  document.getElementById('result').style.display='none';
-  currentPoster=''; currentDate='';
-  render();
-}
-function del(i){ items.splice(i,1); localStorage.setItem('mynova', JSON.stringify(items)); render(); }
-function getParts(target){
-  let now=new Date(); let end=new Date(target+'T00:00:00'); let diff=end-now;
-  if(diff<=0) return null;
-  let sec=Math.floor(diff/1000);
-  let months=Math.floor(sec/(30*24*3600)); sec-=months*30*24*3600;
-  let days=Math.floor(sec/(24*3600)); sec-=days*24*3600;
-  let hours=Math.floor(sec/3600); sec-=hours*3600;
-  let mins=Math.floor(sec/60); let secs=sec-mins*60;
-  return {months,days,hours,mins,secs};
-}
-function pad(n){ return String(n).padStart(2,'0'); }
-function render(){
-  let html='';
-  items.forEach((it, idx)=>{
-    let p=getParts(it.date);
-    let c = !p ? `<div class="released">✅ نزل الآن!</div>` : `
-    <div class="countdown">
-      <div class="box"><div class="num">${pad(p.months)}</div><div class="lbl">شهور</div></div><div class="num">:</div>
-      <div class="box"><div class="num green">${pad(p.days)}</div><div class="lbl">أيام</div></div><div class="num">:</div>
-      <div class="box"><div class="num">${pad(p.hours)}</div><div class="lbl">ساعات</div></div><div class="num">:</div>
-      <div class="box"><div class="num">${pad(p.mins)}</div><div class="lbl">دقائق</div></div><div class="num">:</div>
-      <div class="box"><div class="num">${pad(p.secs)}</div><div class="lbl">ثواني</div></div>
-    </div>`;
-    let poster = it.poster ? `<img class="poster" src="${it.poster}">` : '';
-    html+=`<div class="item"><span class="badge">${it.type}</span>${poster}<h3>${it.name}</h3><div style="color:#aaa;font-size:13px">موعد النزول: ${it.date}</div>${c}<button class="del" onclick="del(${idx})">حذف</button></div>`;
-  });
-  document.getElementById('list').innerHTML = html || '<p style="text-align:center;color:#777">لا يوجد شيء بعد</p>';
-}
-render(); setInterval(render,1000);
-</script>
-</body>
-</html>
+<p style="color:#aaa">فريق تصميم وتطوير 𝑴𝒀 𝑵𝑶𝑽𝑨
