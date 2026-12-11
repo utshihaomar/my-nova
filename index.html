@@ -15,6 +15,7 @@ input,select,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;bord
 input,select{background:#222;color:#fff}
 button{background:#a4ff00;color:#000;font-weight:bold;cursor:pointer}
 button.search{background:#fff;color:#000}
+button.details{background:#a4ff00;color:#000;margin-top:8px}
 label{font-size:13px;color:#aaa}
 .suggest{background:#222;border-radius:10px;overflow:hidden;display:none;margin-top:2px;border:1px solid #a4ff00}
 .suggest div{padding:10px;border-bottom:1px solid #333;cursor:pointer;display:flex;gap:10px;align-items:center;text-align:left}
@@ -34,13 +35,19 @@ label{font-size:13px;color:#aaa}
 .result img{width:130px;height:190px;object-fit:cover;border-radius:10px;margin:8px auto;display:block}
 .small{color:#aaa;font-size:12px}
 .modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.9);display:none;justify-content:center;align-items:center;z-index:999;padding:20px}
-.modal-box{background:#111;border:2px solid #a4ff00;border-radius:20px;padding:20px;width:100%;max-width:350px;text-align:center}
+.modal-box{background:#111;border:2px solid #a4ff00;border-radius:20px;padding:20px;width:100%;max-width:380px;text-align:center;max-height:85vh;overflow-y:auto}
 .modal-box h2{color:#a4ff00;margin:5px}
 .dev-card{background:#1c1c1c;padding:18px;border-radius:15px;margin:15px 0}
 .wa-btn{display:block;background:#25D366;color:#fff;text-decoration:none;padding:14px;border-radius:12px;font-weight:bold;margin-top:12px;font-size:17px}
 .close-btn{background:#333;color:#fff;margin-top:10px}
 .footer{text-align:center;color:#777;font-size:13px;margin:25px 0 10px}
 .footer b{color:#a4ff00}
+.cast{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;text-align:center}
+.cast-card{background:#1c1c1c;padding:10px;border-radius:12px}
+.cast-card img{width:70px;height:70px;object-fit:cover;border-radius:50%;margin:0 auto 8px;display:block}
+.cast-name{font-weight:bold;font-size:13px}
+.cast-role{color:#a4ff00;font-size:12px;margin-top:3px}
+.story{text-align:right;line-height:1.7;font-size:14px;background:#1c1c1c;padding:12px;border-radius:12px;margin-top:10px}
 </style>
 </head>
 <body>
@@ -61,15 +68,84 @@ label{font-size:13px;color:#aaa}
 <button class="search" onclick="searchOnline()">🔍 بحث في الإنترنت عن موعد النزول</button>
 <div id="result" class="result"></div>
 <label>تاريخ النزول</label>
-<input type="date" id="date">
+<input type="date" id="date" readonly>
 <button onclick="addItem()">+ إضافة العد التنازلي</button>
 </div>
 
 <div id="list"></div>
 <p class="footer">من تطوير <b>𝑶𝑴𝑨𝑹 𝑲𝑯𝑳𝑨𝑭 𝑨𝑳𝑳𝑨𝑯</b></p>
 
-<!-- نافذة المطورين -->
+<!-- المطورين -->
 <div id="devModal" class="modal" onclick="if(event.target==this) closeDev()">
 <div class="modal-box">
 <h2>👨‍💻 المطورين</h2>
-<p style="color:#aaa">فريق تصميم وتطوير 𝑴𝒀 𝑵𝑶𝑽𝑨
+<p style="color:#aaa">فريق تصميم وتطوير 𝑴𝒀 𝑵𝑶𝑽𝑨</p>
+<div class="dev-card">
+<p style="color:#a4ff00;font-size:14px;margin:0">من تطوير</p>
+<b style="font-size:20px">𝑶𝑴𝑨𝑹 𝑲𝑯𝑳𝑨𝑭 𝑨𝑳𝑳𝑨𝑯</b>
+<p style="color:#aaa;margin:8px 0">تصميم وتطوير التطبيق</p>
+<p style="color:#fff;font-size:17px;direction:ltr;margin:8px 0">📱 0998925910</p>
+<a class="wa-btn" href="https://wa.me/249998925910?text=مرحبا%20عمر،%20أريد%20الاستفسار%20عن%20تطبيق%20MY%20NOVA" target="_blank">💬 تواصل واتساب</a>
+</div>
+<button class="close-btn" onclick="closeDev()">إغلاق ✕</button>
+</div>
+</div>
+
+<!-- التفاصيل -->
+<div id="detailModal" class="modal" onclick="if(event.target==this) closeDetails()">
+<div class="modal-box" style="text-align:right">
+<h2 id="detailTitle" style="text-align:center">التفاصيل</h2>
+<img id="detailPoster" style="width:130px;height:190px;object-fit:cover;border-radius:10px;margin:10px auto;display:block">
+<div id="detailMeta" style="text-align:center;color:#aaa;font-size:13px"></div>
+<h3 style="color:#a4ff00;margin-top:15px">📖 القصة</h3>
+<div id="detailStory" class="story">جاري التحميل...</div>
+<h3 style="color:#a4ff00;margin-top:15px">🎭 طاقم التمثيل</h3>
+<div id="detailCast" class="cast"></div>
+<button class="close-btn" onclick="closeDetails()">إغلاق ✕</button>
+</div>
+</div>
+
+<script>
+const TMDB_KEY = '04c35731a5ee918f014d0a5c8f05a40260';
+function openDev(){ document.getElementById('devModal').style.display='flex'; }
+function closeDev(){ document.getElementById('devModal').style.display='none'; }
+function closeDetails(){ document.getElementById('detailModal').style.display='none'; }
+let items = JSON.parse(localStorage.getItem('mynova') || '[]');
+let currentPoster = '';
+let currentDate = '';
+let currentId = null;
+let currentMediaType = 'movie';
+let currentName = '';
+let timer;
+let lastResults = [];
+
+async function showSuggest(q){
+  let box = document.getElementById('suggest');
+  if(q.length < 2){ box.style.display='none'; return; }
+  clearTimeout(timer);
+  timer = setTimeout(async ()=>{
+    try{
+      let url = 'https://api.themoviedb.org/3/search/multi?api_key='+TMDB_KEY+'&query='+encodeURIComponent(q)+'&language=en-US&page=1';
+      let r = await fetch(url).then(x=>x.json());
+      let res = (r.results||[]).filter(x=>x.title||x.name).slice(0,6);
+      if(!res.length){ box.style.display='none'; return; }
+      lastResults = res;
+      let html = '';
+      res.forEach((it,i)=>{
+        let name = it.title || it.name;
+        let img = it.poster_path ? 'https://image.tmdb.org/t/p/w200'+it.poster_path : '';
+        let imgTag = img ? `<img src="${img}">` : `<div style="width:45px;height:65px;background:#444;border-radius:6px"></div>`;
+        let date = it.release_date || it.first_air_date || '';
+        html += `<div onclick="pick(${i})">${imgTag}<div><span>${name}</span><br><small style="color:#aaa">${date} • ${it.media_type}</small></div></div>`;
+      });
+      box.innerHTML = html;
+      box.style.display = 'block';
+    }catch(e){ box.style.display='none'; }
+  }, 250);
+}
+
+function renderResult(name){
+  let box = document.getElementById('result');
+  box.style.display='block';
+  let imgHtml = currentPoster ? `<img src="${currentPoster}">` : '';
+  box.innerHTML = `${imgHtml}✅ و
