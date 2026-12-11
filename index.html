@@ -40,6 +40,7 @@ button.trailer{background:#ff0000;color:#fff;margin-top:8px}
 .modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.9);display:none;justify-content:center;align-items:center;z-index:999;padding:20px}
 .modal-box{background:#111;border:2px solid #a4ff00;border-radius:20px;padding:20px;width:100%;max-width:380px;text-align:center;max-height:85vh;overflow-y:auto}
 .dev-card{background:#1c1c1c;padding:18px;border-radius:15px;margin:15px 0}
+.dev-img{width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid #a4ff00;margin:0 auto 10px;display:block}
 .wa-btn{display:block;background:#25D366;color:#fff;text-decoration:none;padding:14px;border-radius:12px;font-weight:bold;margin-top:12px;font-size:17px}
 .close-btn{background:#333;color:#fff;margin-top:10px}
 .footer{text-align:center;color:#777;font-size:13px;margin:25px 0 10px}
@@ -57,7 +58,7 @@ button.trailer{background:#ff0000;color:#fff;margin-top:8px}
 <body>
 
 <div style="display:flex;justify-content:space-between;align-items:center">
-<span style="color:#666;font-size:13px">v7.0</span>
+<span style="color:#666;font-size:13px">v9.0</span>
 <button class="dev-btn" onclick="openDev()">👨‍💻 المطورين</button>
 </div>
 
@@ -75,7 +76,7 @@ button.trailer{background:#ff0000;color:#fff;margin-top:8px}
 
 <div class="card">
 <label>اسم الفيلم أو المسلسل أو الأنمي أو اللعبة</label>
-<input id="nameInput" placeholder="اكتب Poppy أو One Piece أو الحشاشين..." autocomplete="off" oninput="showSuggest(this.value)">
+<input id="nameInput" placeholder="اكتب dragon أو Poppy أو One Piece..." autocomplete="off" oninput="showSuggest(this.value)">
 <div id="suggest" class="suggest"></div>
 <select id="typeInput">
 <option value="فيلم">🎬 فيلم</option>
@@ -99,6 +100,7 @@ button.trailer{background:#ff0000;color:#fff;margin-top:8px}
 <h2>👨‍💻 المطورين</h2>
 <p style="color:#aaa">فريق تصميم وتطوير 𝑴𝒀 𝑵𝑶𝑽𝑨</p>
 <div class="dev-card">
+<img src="dev.jpg.png" class="dev-img" onerror="this.style.display='none'">
 <p style="color:#a4ff00;font-size:14px;margin:0">من تطوير</p>
 <b style="font-size:20px">𝑶𝑴𝑨𝑹 𝑲𝑯𝑳𝑨𝑭 𝑨𝑳𝑳𝑨𝑯</b>
 <p style="color:#aaa;margin:8px 0">تصميم وتطوير التطبيق</p>
@@ -112,7 +114,7 @@ button.trailer{background:#ff0000;color:#fff;margin-top:8px}
 <div id="detailModal" class="modal" onclick="if(event.target==this) closeDetails()">
 <div class="modal-box" style="text-align:right">
 <h2 id="detailTitle" style="text-align:center">التفاصيل</h2>
-<img id="detailPoster" style="width:130px;height:190px;object-fit:cover;border-radius:10px;margin:10px auto;display:block">
+<img id="detailPoster" onerror="this.style.display='none'" style="width:130px;height:190px;object-fit:cover;border-radius:10px;margin:10px auto;display:block">
 <div id="detailMeta" style="text-align:center;color:#aaa;font-size:13px"></div>
 <div id="detailElapsed" class="elapsed" style="text-align:center"></div>
 <button class="trailer" onclick="openTrailer()">🎬 عرض الإعلان الرسمي</button>
@@ -130,9 +132,11 @@ var DB = [];
 function addDB(n,t,d,p,s,c1,r1,c2,r2,c3,r3,cp1,cp2,cp3){ DB.push({name:n,type:t,date:d,poster:p,story:s,cast1:c1,role1:r1,cast2:c2,role2:r2,cast3:c3,role3:r3,cp1:cp1,cp2:cp2,cp3:cp3}); }
 addDB("Avengers: Doomsday","فيلم","2026-12-18","","بعد أحداث الأكوان المتعددة، يجتمع الأفنجرز من جديد لمواجهة الدكتور دوم.","Robert Downey Jr.","Doctor Doom","Chris Hemsworth","Thor","Anthony Mackie","Captain America","https://image.tmdb.org/t/p/w200/5qHNjhtjMD4YWHZFJx0yYAFpAnkE.jpg","https://image.tmdb.org/t/p/w200/jpurJ9jAcLCYjgHHfYV9bt6lVJ5K.jpg","");
 addDB("Avengers: Endgame","فيلم","2019-04-26","https://image.tmdb.org/t/p/w500/or06FN3Dka5tukK1e9sl16pB3iy.jpg","بعد أن قضى ثانوس على نصف الكون، يحاول الأفنجرز العودة بالزمن لإنقاذ الجميع.","Robert Downey Jr.","Iron Man","Chris Evans","Captain America","Scarlett Johansson","Black Widow","https://image.tmdb.org/t/p/w500/5qHNjhtjMD4YWHZFJx0yYAFpAnkE.jpg","","");
-addDB("One Piece","أنمي","1999-10-20","https://image.tmdb.org/t/p/w500/eVX05xRKSNoarx1WQKq2Zv7hKjL.jpg","لوفي وقراصنة قبعة القش يبحثون عن الكنز الأسطوري ون بيس.","Mayumi Tanaka","Luffy","Kazuya Nakai","Zoro","Akemi Okamura","Nami","","","");
-addDB("Attack on Titan","أنمي","2013-04-07","https://image.tmdb.org/t/p/w500/hTP1DtLGFamjfuV5DkM4L6c3T6W.jpg","إيرين يحلم بتدمير العمالقة وينضم لفيلق الاستطلاع.","Yuki Kaji","Eren Yeager","Yui Ishikawa","Mikasa","Marina Inoue","Armin","","","");
-addDB("Demon Slayer","أنمي","2019-04-06","https://image.tmdb.org/t/p/w500/xUfRZu2mi8jH6SzJ5hO9v7xW.jpg","تانجيرو يصبح قاتل شياطين لإنقاذ أخته نيزوكو.","Natsuki Hanae","Tanjiro","Akari Kito","Nezuko","Hiro Shimono","Zenitsu","","","");
+addDB("How to Train Your Dragon","فيلم","2025-06-13","","فتى من الفايكنج يصادق تنينا ويغير مصير قريته.","Mason Thames","Hiccup","Nico Parker","Astrid","Gerard Butler","Stoick","","","");
+addDB("Dragon Ball","أنمي","1986-02-26","","غوكو يبحث عن كرات التنين السبعة لتحقيق أمنية.","Masako Nozawa","Goku","Toshio Furukawa","Piccolo","Hiromi Tsuru","Bulma","","","");
+addDB("One Piece","أنمي","1999-10-20","","لوفي وقراصنة قبعة القش يبحثون عن الكنز الأسطوري ون بيس.","Mayumi Tanaka","Luffy","Kazuya Nakai","Zoro","Akemi Okamura","Nami","","","");
+addDB("Attack on Titan","أنمي","2013-04-07","","إيرين يحلم بتدمير العمالقة وينضم لفيلق الاستطلاع.","Yuki Kaji","Eren Yeager","Yui Ishikawa","Mikasa","Marina Inoue","Armin","","","");
+addDB("Demon Slayer","أنمي","2019-04-06","","تانجيرو يصبح قاتل شياطين لإنقاذ أخته نيزوكو.","Natsuki Hanae","Tanjiro","Akari Kito","Nezuko","Hiro Shimono","Zenitsu","","","");
 addDB("Solo Leveling","أنمي","2024-01-07","","سونغ جين وو أضعف صياد في العالم، يحصل على قوة غامضة.","Taito Ban","Sung Jinwoo","Genta Nakamura","Yoo Jin-ho","Reina Ueda","Cha Hae-In","","","");
 addDB("Stranger Things","مسلسل أجنبي","2016-07-15","https://image.tmdb.org/t/p/w500/49WJfeN0moxb9IPfGn8AIqMGskV.jpg","اختفاء طفل يكشف عن عالم مقلوب ومخلوقات مرعبة.","Millie Bobby Brown","Eleven","Finn Wolfhard","Mike","David Harbour","Hopper","","","");
 addDB("Breaking Bad","مسلسل أجنبي","2008-01-20","https://image.tmdb.org/t/p/w500/ggFHVNu6YYI5L9pCfOacjizRGt.jpg","مدرس كيمياء يصاب بالسرطان فيقرر صنع المخدرات.","Bryan Cranston","Walter White","Aaron Paul","Jesse Pinkman","Anna Gunn","Skyler","","","");
@@ -153,6 +157,7 @@ var curP1="";var curP2="";var curP3="";
 var curTrailer = "";
 var curTmdbId = null; var curMediaType = "movie";
 var tmdbResults = []; var wikiResults = []; var suggestTimer = null;
+var lastQuery = "";
 
 function openDev(){ document.getElementById('devModal').style.display='flex'; }
 function closeDev(){ document.getElementById('devModal').style.display='none'; }
@@ -164,6 +169,7 @@ function setCat(cat, btn){
   btn.className='active';
   if(cat!=="الكل"){ document.getElementById('typeInput').value = cat; }
   document.getElementById('suggest').style.display='none';
+  document.getElementById('suggest').innerHTML='';
   var q = document.getElementById('nameInput').value;
   if(q && q.length>=2) showSuggest(q);
 }
@@ -215,10 +221,13 @@ function fetchTrailer(id, mediaType){
 }
 function showSuggest(q){
   var box = document.getElementById('suggest');
-  if(!q || q.length < 2){ box.style.display='none'; return; }
+  if(!q || q.length < 2){ box.style.display='none'; box.innerHTML=''; return; }
+  lastQuery = q.toLowerCase();
+  box.innerHTML = '';
+  box.style.display = 'none';
   renderLocal(q);
   clearTimeout(suggestTimer);
-  suggestTimer = setTimeout(function(){ fetchLive(q); }, 300);
+  suggestTimer = setTimeout(function(){ fetchLive(q); }, 350);
 }
 function renderLocal(q){
   var box = document.getElementById('suggest');
@@ -227,27 +236,28 @@ function renderLocal(q){
   for(var i=0;i<DB.length;i++){
     if(currentCat!=="الكل" && DB[i].type!==currentCat) continue;
     if(DB[i].name.toLowerCase().indexOf(low)!==-1){
-      var img = DB[i].poster ? '<img src="'+DB[i].poster+'">' : '<div class="noimg">'+firstLetter(DB[i].name)+'</div>';
+      var img = DB[i].poster ? '<img src="'+DB[i].poster+'" onerror="this.style.display=\'none\'">' : '<div class="noimg">'+firstLetter(DB[i].name)+'</div>';
       html += '<div onclick="pickLocal('+i+')">'+img+'<div><span>'+DB[i].name+'</span><br><small style="color:#aaa">'+DB[i].type+' • '+DB[i].date+'</small></div></div>';
     }
   }
   if(html!==""){ box.innerHTML = html; box.style.display='block'; }
 }
 function fetchLive(q){
+  if(q.toLowerCase() !== lastQuery) return;
   var box = document.getElementById('suggest');
   fetch('https://api.themoviedb.org/3/search/multi?api_key='+TMDB_KEY+'&query='+encodeURIComponent(q)+'&language=en-US&page=1')
   .then(function(r){ return r.json(); })
   .then(function(r){
+    if(q.toLowerCase() !== lastQuery) return;
     var res = (r.results||[]).filter(function(x){ return x.title||x.name; }).slice(0,5);
     if(res.length){
       tmdbResults = res;
       var html = box.innerHTML;
-      if(box.style.display==='none') html = "";
       for(var i=0;i<res.length;i++){
         var it = res[i];
         var name = it.title || it.name;
         if(html.indexOf(name)!==-1) continue;
-        var img = it.poster_path ? '<img src="https://image.tmdb.org/t/p/w200'+it.poster_path+'">' : '<div class="noimg">'+firstLetter(name)+'</div>';
+        var img = it.poster_path ? '<img src="https://image.tmdb.org/t/p/w200'+it.poster_path+'" onerror="this.style.display=\'none\'">' : '<div class="noimg">'+firstLetter(name)+'</div>';
         var date = it.release_date || it.first_air_date || '';
         var typ = it.media_type==='tv' ? 'مسلسل' : 'فيلم';
         html += '<div onclick="pickTmdb('+i+')">'+img+'<div><span>'+name+'</span><br><small style="color:#aaa">'+typ+' • '+date+' • من الإنترنت</small></div></div>';
@@ -258,6 +268,7 @@ function fetchLive(q){
   fetch('https://en.wikipedia.org/w/api.php?action=opensearch&search='+encodeURIComponent(q)+'&limit=5&format=json&origin=*')
   .then(function(r){ return r.json(); })
   .then(function(r){
+    if(q.toLowerCase() !== lastQuery) return;
     var titles = r[1]||[];
     if(titles.length){
       wikiResults = titles;
@@ -265,9 +276,10 @@ function fetchLive(q){
       for(var i=0;i<titles.length;i++){
         var name = titles[i];
         if(html.indexOf(name)!==-1) continue;
+        if(name.toLowerCase().indexOf(q.toLowerCase())===-1) continue;
         html += '<div onclick="pickWiki('+i+')"><div class="noimg">'+firstLetter(name)+'</div><div><span>'+name+'</span><br><small style="color:#aaa">من ويكيبيديا • اكتب التاريخ يدويا</small></div></div>';
       }
-      box.innerHTML = html; box.style.display='block';
+      box.innerHTML = html; if(html!=="") box.style.display='block';
     }
   }).catch(function(){});
 }
@@ -275,6 +287,7 @@ function pickLocal(i){
   var it = DB[i];
   document.getElementById('nameInput').value = it.name;
   document.getElementById('suggest').style.display='none';
+  document.getElementById('suggest').innerHTML='';
   curPoster = it.poster; curDate = it.date; curName = it.name; curStory = it.story; curType = it.type;
   curC1=it.cast1;curR1=it.role1;curC2=it.cast2;curR2=it.role2;curC3=it.cast3;curR3=it.role3;
   curP1=it.cp1||"";curP2=it.cp2||"";curP3=it.cp3||"";
@@ -290,6 +303,7 @@ function pickTmdb(i){
   var name = it.title || it.name;
   document.getElementById('nameInput').value = name;
   document.getElementById('suggest').style.display='none';
+  document.getElementById('suggest').innerHTML='';
   curPoster = it.poster_path ? 'https://image.tmdb.org/t/p/w500'+it.poster_path : '';
   curDate = it.release_date || it.first_air_date || '';
   curName = name; curType = it.media_type==='tv' ? 'مسلسل أجنبي' : 'فيلم';
@@ -306,6 +320,7 @@ function pickWiki(i){
   var name = wikiResults[i];
   document.getElementById('nameInput').value = name;
   document.getElementById('suggest').style.display='none';
+  document.getElementById('suggest').innerHTML='';
   curName = name; curPoster=""; curStory="ابحث عن "+name+" في ويكيبيديا لمعرفة قصته الكاملة.";
   curType = document.getElementById('typeInput').value;
   curC1="البطل الرئيسي";curR1=name;curC2="الشخصية الثانية";curR2="دور رئيسي";curC3="الشخصية الثالثة";curR3="دور مساعد";
@@ -357,7 +372,7 @@ function fetchDetailsFromTmdb(id, mediaType){
 function showResult(){
   var box = document.getElementById('result');
   box.style.display='block';
-  var img = ""; if(curPoster){ img = '<img src="'+curPoster+'">'; }
+  var img = ""; if(curPoster){ img = '<img src="'+curPoster+'" onerror="this.style.display=\'none\'">'; }
   var elapsed = "";
   if(isReleased(curDate)){ elapsed = '<div class="elapsed">'+getElapsedText(curDate)+'</div>'; }
   else if(curDate){ elapsed = '<div style="color:#aaa;font-size:13px">موعد النزول: <b style="color:#a4ff00">'+curDate+'</b></div>'; }
@@ -377,7 +392,7 @@ function showDetails(){
   var arr = [[curC1,curR1,curP1],[curC2,curR2,curP2],[curC3,curR3,curP3]];
   for(var i=0;i<arr.length;i++){
     if(!arr[i][0]) continue;
-    var imgHtml = arr[i][2] ? '<img src="'+arr[i][2]+'">' : '<div class="avatar">'+firstLetter(arr[i][0])+'</div>';
+    var imgHtml = arr[i][2] ? '<img src="'+arr[i][2]+'" onerror="this.style.display=\'none\'">' : '<div class="avatar">'+firstLetter(arr[i][0])+'</div>';
     html += '<div class="cast-card">'+imgHtml+'<div style="font-weight:bold;font-size:13px">'+arr[i][0]+'</div><div style="color:#a4ff00;font-size:12px">في دور: '+arr[i][1]+'</div></div>';
   }
   if(html==="") html = 'لا يوجد طاقم تمثيل متوفر';
@@ -387,6 +402,7 @@ function searchOnline(){
   var q = document.getElementById('nameInput').value;
   if(!q){ alert('اكتب الاسم أولا'); return; }
   document.getElementById('suggest').style.display='none';
+  document.getElementById('suggest').innerHTML='';
   var low = q.toLowerCase();
   for(var i=0;i<DB.length;i++){
     if(DB[i].name.toLowerCase().indexOf(low)!==-1){ pickLocal(i); return; }
@@ -449,10 +465,10 @@ function render(){
       var mins = Math.floor(sec/60); var secs = sec - mins*60;
       c = '<div class="countdown"><div class="box"><div class="num">'+pad(months)+'</div><div class="lbl">شهور</div></div><div class="num">:</div><div class="box"><div class="num green">'+pad(days)+'</div><div class="lbl">أيام</div></div><div class="num">:</div><div class="box"><div class="num">'+pad(hours)+'</div><div class="lbl">ساعات</div></div><div class="num">:</div><div class="box"><div class="num">'+pad(mins)+'</div><div class="lbl">دقائق</div></div><div class="num">:</div><div class="box"><div class="num">'+pad(secs)+'</div><div class="lbl">ثواني</div></div></div>';
     }
-    var poster = ""; if(it.poster){ poster = '<img class="poster" src="'+it.poster+'">'; }
+    var poster = ""; if(it.poster){ poster = '<img class="poster" src="'+it.poster+'" onerror="this.style.display=\'none\'">'; }
     html += '<div class="item"><span class="badge">'+it.type+'</span>'+poster+'<h3>'+it.name+'</h3><div style="color:#aaa;font-size:13px">موعد النزول: '+it.date+'</div>'+c+'<button class="details" style="width:auto;padding:8px 16px" onclick="showDetailsFromItem('+idx+')">📋 التفاصيل</button><button class="trailer" style="width:auto;padding:8px 16px" onclick="openTrailerFromItem('+idx+')">🎬 الإعلان الرسمي</button><br><button class="del" onclick="delItem('+idx+')">حذف</button></div>';
   }
-  if(html===""){ html = '<p style="text-align:center;color:#777">لا يوجد شيء بعد<br>جرب اكتب: Poppy Playtime أو One Piece أو الحشاشين</p>'; }
+  if(html===""){ html = '<p style="text-align:center;color:#777">لا يوجد شيء بعد<br>جرب اكتب: dragon أو Poppy Playtime أو One Piece</p>'; }
   document.getElementById('list').innerHTML = html;
 }
 render();
