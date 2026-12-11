@@ -6,15 +6,17 @@
 <title>𝑴𝒀 𝑵𝑶𝑽𝑨</title>
 <style>
 body{background:#000;color:#fff;font-family:Arial;padding:15px;margin:0}
-h1{text-align:center;color:#a4ff00;font-size:32px;text-shadow:0 0 20px #a4ff00}
+.topbar{display:flex;justify-content:space-between;align-items:center}
+.dev-btn{background:#222;color:#a4ff00;border:1px solid #a4ff00;padding:8px 14px;border-radius:20px;font-size:14px;cursor:pointer;width:auto}
+h1{text-align:center;color:#a4ff00;font-size:32px;text-shadow:0 0 20px #a4ff00;margin:15px 0 5px}
 .sub{text-align:center;color:#aaa;font-size:14px}
-.card{background:#111;padding:15px;border-radius:15px;margin:15px 0;border:1px solid #222;position:relative}
+.card{background:#111;padding:15px;border-radius:15px;margin:15px 0;border:1px solid #222}
 input,select,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:none;font-size:16px;box-sizing:border-box}
 input,select{background:#222;color:#fff}
 button{background:#a4ff00;color:#000;font-weight:bold;cursor:pointer}
 button.search{background:#fff;color:#000}
 label{font-size:13px;color:#aaa}
-.suggest{position:absolute;left:15px;right:15px;top:88px;background:#222;border-radius:10px;overflow:hidden;z-index:99;display:none}
+.suggest{background:#222;border-radius:10px;overflow:hidden;display:none;margin-top:2px;border:1px solid #444}
 .suggest div{padding:12px;border-bottom:1px solid #333;cursor:pointer;display:flex;gap:10px;align-items:center;text-align:left}
 .suggest div:hover{background:#333}
 .suggest img{width:40px;height:55px;object-fit:cover;border-radius:6px}
@@ -31,9 +33,25 @@ label{font-size:13px;color:#aaa}
 .result{background:#1a2a1a;border:1px solid #a4ff00;padding:12px;border-radius:12px;margin:10px 0;text-align:center;display:none}
 .result img{width:120px;height:170px;object-fit:cover;border-radius:10px;margin:8px auto;display:block}
 .small{color:#aaa;font-size:12px}
+.modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.85);display:none;justify-content:center;align-items:center;z-index:999;padding:20px}
+.modal-box{background:#111;border:1px solid #a4ff00;border-radius:20px;padding:20px;width:100%;max-width:350px;text-align:center}
+.modal-box h2{color:#a4ff00}
+.dev-card{background:#1c1c1c;padding:15px;border-radius:15px;margin:12px 0}
+.dev-card b{font-size:18px}
+.dev-card p{color:#aaa;font-size:14px;margin:5px}
+.wa-btn{display:block;background:#25D366;color:#fff;text-decoration:none;padding:12px;border-radius:10px;font-weight:bold;margin-top:10px}
+.close-btn{background:#333;color:#fff;margin-top:10px}
+.footer{text-align:center;color:#777;font-size:13px;margin:25px 0 10px}
+.footer b{color:#a4ff00}
 </style>
 </head>
 <body>
+
+<div class="topbar">
+<span style="color:#666;font-size:13px">v1.0</span>
+<button class="dev-btn" onclick="openDev()">👨‍💻 المطورين</button>
+</div>
+
 <h1>𝑴𝒀 𝑵𝑶𝑽𝑨</h1>
 <p class="sub">اكتب أول حرفين، وستظهر لك الاقتراحات مع الغلاف</p>
 
@@ -51,11 +69,29 @@ label{font-size:13px;color:#aaa}
 
 <div id="list"></div>
 
+<p class="footer">من تطوير <b>𝑶𝑴𝑨𝑹 𝑲𝑯𝑳𝑨𝑭 𝑨𝑳𝑳𝑨𝑯</b></p>
+
+<div id="devModal" class="modal" onclick="if(event.target==this) closeDev()">
+<div class="modal-box">
+<h2>👨‍💻 المطورين</h2>
+<p style="color:#aaa">فريق تصميم وتطوير 𝑴𝒀 𝑵𝑶𝑽𝑨</p>
+<div class="dev-card">
+<p style="color:#a4ff00;font-size:14px">من تطوير</p>
+<b>𝑶𝑴𝑨𝑹 𝑲𝑯𝑳𝑨𝑭 𝑨𝑳𝑳𝑨𝑯</b>
+<p>تصميم وتطوير التطبيق</p>
+<p style="color:#fff;font-size:16px;direction:ltr">📱 0998925910</p>
+<a class="wa-btn" href="https://wa.me/249998925910?text=مرحبا،%20أريد%20الاستفسار%20عن%20تطبيق%20MY%20NOVA" target="_blank">💬 تواصل واتساب</a>
+</div>
+<button class="close-btn" onclick="closeDev()">إغلاق ✕</button>
+</div>
+</div>
+
 <script>
+function openDev(){ document.getElementById('devModal').style.display='flex'; }
+function closeDev(){ document.getElementById('devModal').style.display='none'; }
 let items = JSON.parse(localStorage.getItem('mynova') || '[]');
 let currentPoster = '';
 let timer;
-
 async function getThumb(title){
   try{
     let r = await fetch('https://en.wikipedia.org/w/api.php?action=query&prop=pageimages&titles='+encodeURIComponent(title)+'&pithumbsize=500&format=json&origin=*').then(x=>x.json());
@@ -63,67 +99,10 @@ async function getThumb(title){
     return p.thumbnail ? p.thumbnail.source : '';
   }catch(e){ return ''; }
 }
-
 async function showSuggest(q){
   let box = document.getElementById('suggest');
   if(q.length < 2){ box.style.display='none'; return; }
   clearTimeout(timer);
   timer = setTimeout(async ()=>{
     try{
-      let r = await fetch('https://en.wikipedia.org/w/api.php?action=opensearch&search='+encodeURIComponent(q)+'&limit=5&namespace=0&format=json&origin=*').then(x=>x.json());
-      let titles = r[1];
-      if(!titles.length){ box.style.display='none'; return; }
-      let html = '';
-      for(let t of titles){
-        let img = await getThumb(t);
-        let imgTag = img ? `<img src="${img}">` : `<div style="width:40px;height:55px;background:#444;border-radius:6px"></div>`;
-        html += `<div onclick="pick('${t.replace(/'/g,"")}')">${imgTag}<span>${t}</span></div>`;
-      }
-      box.innerHTML = html;
-      box.style.display = 'block';
-    }catch(e){}
-  }, 300);
-}
-
-function pick(title){
-  document.getElementById('name').value = title;
-  document.getElementById('suggest').style.display = 'none';
-  searchOnline();
-}
-
-async function searchOnline(){
-  let q = document.getElementById('name').value.trim();
-  if(!q) return alert('اكتب الاسم أولا');
-  document.getElementById('suggest').style.display='none';
-  let box = document.getElementById('result');
-  box.style.display='block';
-  box.innerHTML='⏳ جاري البحث في الإنترنت...';
-  try{
-    let s = await fetch('https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(q)+'&format=json&origin=*').then(r=>r.json());
-    if(!s.query.search.length) throw new Error('not found');
-    let title = s.query.search[0].title;
-    let page = await fetch('https://en.wikipedia.org/w/api.php?action=query&prop=extracts|pageimages&explaintext=1&titles='+encodeURIComponent(title)+'&pithumbsize=500&format=json&origin=*').then(r=>r.json());
-    let pg = Object.values(page.query.pages)[0];
-    let text = pg.extract || '';
-    currentPoster = pg.thumbnail ? pg.thumbnail.source : '';
-    let months = {January:0,February:1,March:2,April:3,May:4,June:5,July:6,August:7,September:8,October:9,November:10,December:11};
-    let m1 = text.match(/(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),\s+(\d{4})/);
-    let m2 = text.match(/(\d{1,2})\s+(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})/);
-    let d=null;
-    if(m1) d = new Date(m1[3], months[m1[1]], m1[2]);
-    else if(m2) d = new Date(m2[3], months[m2[2]], m2[1]);
-    if(!d) throw new Error('no date');
-    let iso = d.toISOString().slice(0,10);
-    document.getElementById('date').value = iso;
-    let imgHtml = currentPoster ? `<img src="${currentPoster}">` : '';
-    box.innerHTML = `${imgHtml}✅ وجدنا: <b>${title}</b><br>موعد النزول: <b style="color:#a4ff00">${iso}</b><br><span class="small">اضغط إضافة لبدء العد</span>`;
-  }catch(e){
-    box.innerHTML = '❌ لم نجد التاريخ تلقائيا. اكتب التاريخ يدويا.<br><span class="small">جرب كتابة الاسم بالإنجليزية</span>';
-  }
-}
-function addItem(){
-  let n=document.getElementById('name').value.trim();
-  let d=document.getElementById('date').value;
-  if(!n) return alert('اكتب الاسم أولا');
-  if(!d) return alert('ابحث أولا أو اختر التاريخ');
-  items.unshift({name
+      let r = await fetch('
