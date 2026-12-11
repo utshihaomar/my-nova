@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>𝑴𝒀 𝑵𝑶𝑽𝑨</title>
+<style>
+body{background:#000;color:#fff;font-family:Arial;padding:15px;margin:0}
+h1{text-align:center;color:#a4ff00;font-size:32px;text-shadow:0 0 20px #a4ff00;letter-spacing:2px}
+.sub{text-align:center;color:#aaa;font-size:14px}
+.card{background:#111;padding:15px;border-radius:15px;margin:15px 0;border:1px solid #222}
+input,select,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:none;font-size:16px;box-sizing:border-box}
+input,select{background:#222;color:#fff}
+button{background:#a4ff00;color:#000;font-weight:bold;cursor:pointer}
+button.search{background:#fff;color:#000}
+label{font-size:13px;color:#aaa}
+.item{background:#0a0a0a;border:1px solid #222;padding:15px;border-radius:15px;margin-bottom:12px;text-align:center}
+.countdown{display:flex;justify-content:center;gap:8px;margin:12px 0;direction:ltr}
+.box{text-align:center}
+.num{font-size:28px;font-weight:bold}
+.num.green{color:#a4ff00;text-shadow:0 0 15px #a4ff00}
+.lbl{font-size:10px;color:#aaa}
+.badge{font-size:12px;padding:4px 10px;border-radius:20px;background:#222}
+.del{background:#ff3333;color:#fff;width:auto;padding:6px 14px;margin-top:8px}
+.released{color:#00ff88;font-weight:bold;font-size:18px;margin:10px}
+.result{background:#1a2a1a;border:1px solid #a4ff00;padding:12px;border-radius:12px;margin:10px 0;text-align:center;display:none}
+.small{color:#aaa;font-size:12px}
+</style>
+</head>
+<body>
+<h1>𝑴𝒀 𝑵𝑶𝑽𝑨</h1>
+<p class="sub">ابحث عن أي فيلم أو لعبة، وسنجلب موعد نزوله من الإنترنت</p>
+
+<div class="card">
+<label>اسم الفيلم أو اللعبة</label>
+<input id="name" placeholder="مثال: Avengers Doomsday أو GTA 6">
+<select id="type"><option value="فيلم">🎬 فيلم</option><option value="لعبة">🎮 لعبة</option></select>
+<button class="search" onclick="searchOnline()">🔍 بحث في الإنترنت عن موعد النزول</button>
+<div id="result" class="result"></div>
+<label>إذا لم يجده، اكتب التاريخ يدويا</label>
+<input type="date" id="date">
+<button onclick="addItem()">+ إضافة العد التنازلي</button>
+</div>
+
+<div id="list"></div>
+
+<script>
+let items = JSON.parse(localStorage.getItem('mynova') || '[]');
+async function searchOnline(){
+  let q = document.getElementById('name').value.trim();
+  if(!q) return alert('اكتب الاسم أولا');
+  let box = document.getElementById('result');
+  box.style.display='block';
+  box.innerHTML='⏳ جاري البحث في الإنترنت...';
+  try{
+    let s = await fetch('https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(q)+'&format=json&origin=*').then(r=>r.json());
+    if(!s.query.search.length) throw new Error('not found');
+    let title = s.query.search[0].title;
+    let page = await fetch('https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&titles='+encodeURIComponent(title)+'&format=json&origin=*').then(r=>r.json());
+    let text = Object.values(page.query.pages)[0].extract || '';
+    let months = {January:0,February:1,March:2,April:3,May:4,June:5,July:6,August:7,September:8,October:9,November:10,December:11};
+    let m1 = text.match(/(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),\s+(\d{4})/);
+    let m2 = text.match(/(\d{1,2})\s+(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})/);
+    let d=null;
+    if(m1) d = new Date(m1[3], months[m1[1]], m1[2]);
+    else if(m2) d = new Date(m2[3], months[m2[2]], m2[1]);
+    if(!d) throw new Error('no date');
+    let iso = d.toISOString().slice(0,10);
+    document.getElementById('date').value = iso;
+    box.innerHTML = `✅ وجدنا: <b>${title}</b><br>موعد النزول: <b style="color:#a4ff00">${iso}</b><br><span class="small">اضغط إضافة لبدء العد</span>`;
+  }catch(e){
+    box.innerHTML = '❌ لم نجد التاريخ تلقائيا. اكتب التاريخ يدويا بالأسفل.<br><span class="small">جرب كتابة الاسم بالإنجليزية</span>';
+  }
+}
+function addItem(){
+  let n=document.getElementById('name').value.trim();
+  let d=document.getElementById('date').value;
+  if(!n) return alert('اكتب الاسم أولا');
+  if(!d) return alert('ابحث أولا أو اختر التاريخ');
+  items.unshift({name:n, type:document.getElementById('type').value, date:d});
+  localStorage.setItem('mynova', JSON.stringify(items));
+  document.getElementById('name').value='';
+  document.getElementById('result').style.display='none';
+  render();
+}
+function del(i){ items.splice(i,1); localStorage.setItem('mynova', JSON.stringify(items)); render(); }
+function getParts(target){
+  let now=new Date(); let end=new Date(target+'T00:00:00'); let diff=end-now;
+  if(diff<=0) return null;
+  let sec=Math.floor(diff/1000);
+  let months=Math.floor(sec/(30*24*3600)); sec-=months*30*24*3600;
+  let days=Math.floor(sec/(24*3600)); sec-=days*24*3600;
+  let hours=Math.floor(sec/3600); sec-=hours*3600;
+  let mins=Math.floor(sec/60); let secs=sec-mins*60;
+  return {months,days,hours,mins,secs};
+}
+function pad(n){ return String(n).padStart(2,'0'); }
+function render(){
+  let html='';
+  items.forEach((it, idx)=>{
+    let p=getParts(it.date);
+    let c = !p ? `<div class="released">✅ نزل الآن!</div>` : `
+    <div class="countdown">
+      <div class="box"><div class="num">${pad(p.months)}</div><div class="lbl">شهور</div></div><div class="num">:</div>
+      <div class="box"><div class="num green">${pad(p.days)}</div><div class="lbl">أيام</div></div><div class="num">:</div>
+      <div class="box"><div class="num">${pad(p.hours)}</div><div class="lbl">ساعات</div></div><div class="num">:</div>
+      <div class="box"><div class="num">${pad(p.mins)}</div><div class="lbl">دقائق</div></div><div class="num">:</div>
+      <div class="box"><div class="num">${pad(p.secs)}</div><div class="lbl">ثواني</div></div>
+    </div>`;
+    html+=`<div class="item"><span class="badge">${it.type}</span><h3>${it.name}</h3><div style="color:#aaa;font-size:13px">موعد النزول: ${it.date}</div>${c}<button class="del" onclick="del(${idx})">حذف</button></div>`;
+  });
+  document.getElementById('list').innerHTML = html || '<p style="text-align:center;color:#777">لا يوجد شيء بعد</p>';
+}
+render(); setInterval(render,1000);
+</script>
+</body>
+</html>
