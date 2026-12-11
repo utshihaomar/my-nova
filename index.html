@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MY NOVA</title>
+<link rel="icon" type="image/jpeg" href="icon.png.jpg">
+<link rel="apple-touch-icon" href="icon.png.jpg">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.json">
 <style>
 body{background:#000;color:#fff;font-family:Arial;padding:15px;margin:0}
 .dev-btn{background:#222;color:#a4ff00;border:1px solid #a4ff00;padding:8px 14px;border-radius:20px;font-size:14px;cursor:pointer;width:auto}
@@ -53,7 +57,7 @@ button.trailer{background:#ff0000;color:#fff;margin-top:8px}
 <body>
 
 <div style="display:flex;justify-content:space-between;align-items:center">
-<span style="color:#666;font-size:13px">v6.0</span>
+<span style="color:#666;font-size:13px">v7.0</span>
 <button class="dev-btn" onclick="openDev()">👨‍💻 المطورين</button>
 </div>
 
@@ -164,13 +168,10 @@ function setCat(cat, btn){
   if(q && q.length>=2) showSuggest(q);
 }
 function firstLetter(s){ return s ? s.charAt(0).toUpperCase() : "?"; }
-
-// حساب كم مضى منذ النزول
 function getElapsedText(dateStr){
   if(!dateStr) return "";
   var rel = new Date(dateStr + 'T00:00:00');
   var now = new Date();
-  // اليوم
   var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   var rDay = new Date(rel.getFullYear(), rel.getMonth(), rel.getDate());
   var diffMs = today - rDay;
@@ -195,14 +196,9 @@ function isReleased(dateStr){
   return rel <= now;
 }
 function openTrailer(){
-  if(curTrailer){
-    window.open(curTrailer, '_blank');
-  } else if(curName){
-    var q = encodeURIComponent(curName + " official trailer");
-    window.open('https://www.youtube.com/results?search_query=' + q, '_blank');
-  } else {
-    alert('ابحث عن فيلم أولا');
-  }
+  if(curTrailer){ window.open(curTrailer, '_blank'); }
+  else if(curName){ window.open('https://www.youtube.com/results?search_query=' + encodeURIComponent(curName + " official trailer"), '_blank'); }
+  else { alert('ابحث عن فيلم أولا'); }
 }
 function fetchTrailer(id, mediaType){
   if(!id) { curTrailer = ""; return; }
@@ -297,7 +293,7 @@ function pickTmdb(i){
   curPoster = it.poster_path ? 'https://image.tmdb.org/t/p/w500'+it.poster_path : '';
   curDate = it.release_date || it.first_air_date || '';
   curName = name; curType = it.media_type==='tv' ? 'مسلسل أجنبي' : 'فيلم';
-  curStory = it.overview || 'لا توجد قصة متوفرة، اضغط التفاصيل لتحميلها من الإنترنت.';
+  curStory = it.overview || 'لا توجد قصة متوفرة.';
   curC1="";curR1="";curC2="";curR2="";curC3="";curR3="";curP1="";curP2="";curP3="";
   curTmdbId = it.id; curMediaType = it.media_type || 'movie'; curTrailer = "";
   if(curDate) document.getElementById('dateInput').value = curDate;
@@ -322,10 +318,7 @@ function fetchTrailerByName(name){
   fetch('https://api.themoviedb.org/3/search/multi?api_key='+TMDB_KEY+'&query='+encodeURIComponent(name)+'&language=en-US&page=1')
   .then(function(r){ return r.json(); })
   .then(function(r){
-    if(r.results && r.results.length){
-      curTmdbId = r.results[0].id; curMediaType = r.results[0].media_type || 'movie';
-      fetchTrailer(curTmdbId, curMediaType);
-    }
+    if(r.results && r.results.length){ curTmdbId = r.results[0].id; curMediaType = r.results[0].media_type || 'movie'; fetchTrailer(curTmdbId, curMediaType); }
   }).catch(function(){});
 }
 function fetchPosterFromTmdb(name){
@@ -404,15 +397,13 @@ function searchOnline(){
   fetch('https://api.themoviedb.org/3/search/multi?api_key='+TMDB_KEY+'&query='+encodeURIComponent(q)+'&language=en-US&page=1')
   .then(function(r){ return r.json(); })
   .then(function(r){
-    if(r.results && r.results.length){
-      tmdbResults = r.results;
-      pickTmdb(0);
-    } else {
+    if(r.results && r.results.length){ tmdbResults = r.results; pickTmdb(0); }
+    else {
       fetch('https://en.wikipedia.org/w/api.php?action=opensearch&search='+encodeURIComponent(q)+'&limit=1&format=json&origin=*')
       .then(function(rr){ return rr.json(); })
       .then(function(rr){
         if(rr[1] && rr[1].length){ wikiResults = rr[1]; pickWiki(0); }
-        else { box.innerHTML = '❌ لم نجد. جرب كتابة الاسم بالإنجليزية كاملا.<br>مثال: Poppy Playtime أو One Piece'; }
+        else { box.innerHTML = '❌ لم نجد. جرب كتابة الاسم بالإنجليزية كاملا.'; }
       });
     }
   }).catch(function(){ box.innerHTML = '❌ النت ضعيف. جرب مرة أخرى.'; });
@@ -449,9 +440,8 @@ function render(){
   for(var idx=0; idx<items.length; idx++){
     var it = items[idx];
     var now = new Date(); var end = new Date(it.date + 'T00:00:00'); var diff = end - now; var c = "";
-    if(diff<=0){
-      c = '<div class="elapsed">'+getElapsedText(it.date)+'</div><div class="released">✅ نزل الآن! يمكنك مشاهدته</div>';
-    } else {
+    if(diff<=0){ c = '<div class="elapsed">'+getElapsedText(it.date)+'</div><div class="released">✅ نزل الآن! يمكنك مشاهدته</div>'; }
+    else {
       var sec = Math.floor(diff/1000);
       var months = Math.floor(sec/(30*24*3600)); sec = sec - months*30*24*3600;
       var days = Math.floor(sec/(24*3600)); sec = sec - days*24*3600;
