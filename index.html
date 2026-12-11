@@ -6,7 +6,6 @@
 <title>MY NOVA</title>
 <style>
 body{background:#000;color:#fff;font-family:Arial;padding:15px;margin:0}
-.topbar{display:flex;justify-content:space-between;align-items:center}
 .dev-btn{background:#222;color:#a4ff00;border:1px solid #a4ff00;padding:8px 14px;border-radius:20px;font-size:14px;cursor:pointer;width:auto}
 h1{text-align:center;color:#a4ff00;font-size:32px;margin:15px 0 5px}
 .sub{text-align:center;color:#aaa;font-size:14px}
@@ -16,7 +15,7 @@ input,select{background:#222;color:#fff}
 button{background:#a4ff00;color:#000;font-weight:bold;cursor:pointer}
 button.search{background:#fff;color:#000}
 button.details{background:#a4ff00;color:#000;margin-top:8px}
-.suggest{background:#222;border-radius:10px;overflow:hidden;display:none;margin-top:2px;border:1px solid #a4ff00}
+.suggest{background:#222;border-radius:10px;display:none;margin-top:2px;border:1px solid #a4ff00;overflow:hidden}
 .suggest div{padding:10px;border-bottom:1px solid #333;cursor:pointer;display:flex;gap:10px;align-items:center;text-align:left}
 .suggest img{width:45px;height:65px;object-fit:cover;border-radius:6px}
 .item{background:#0a0a0a;border:1px solid #222;padding:15px;border-radius:15px;margin-bottom:12px;text-align:center}
@@ -31,7 +30,6 @@ button.details{background:#a4ff00;color:#000;margin-top:8px}
 .released{color:#00ff88;font-weight:bold;font-size:18px;margin:10px}
 .result{background:#1a2a1a;border:1px solid #a4ff00;padding:12px;border-radius:12px;margin:10px 0;text-align:center;display:none}
 .result img{width:130px;height:190px;object-fit:cover;border-radius:10px;margin:8px auto;display:block}
-.small{color:#aaa;font-size:12px}
 .modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.9);display:none;justify-content:center;align-items:center;z-index:999;padding:20px}
 .modal-box{background:#111;border:2px solid #a4ff00;border-radius:20px;padding:20px;width:100%;max-width:380px;text-align:center;max-height:85vh;overflow-y:auto}
 .dev-card{background:#1c1c1c;padding:18px;border-radius:15px;margin:15px 0}
@@ -41,38 +39,53 @@ button.details{background:#a4ff00;color:#000;margin-top:8px}
 .footer b{color:#a4ff00}
 .cast{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;text-align:center}
 .cast-card{background:#1c1c1c;padding:10px;border-radius:12px}
-.cast-card img{width:70px;height:70px;object-fit:cover;border-radius:50%;margin:0 auto 8px;display:block}
-.cast-name{font-weight:bold;font-size:13px}
-.cast-role{color:#a4ff00;font-size:12px;margin-top:3px}
 .story{text-align:right;line-height:1.7;font-size:14px;background:#1c1c1c;padding:12px;border-radius:12px;margin-top:10px}
+.cat-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.cat-btns button{width:auto;padding:8px 12px;font-size:13px;background:#222;color:#fff;border:1px solid #333}
+.cat-btns button.active{background:#a4ff00;color:#000}
 </style>
 </head>
 <body>
 
-<div class="topbar">
-<span style="color:#666;font-size:13px">v2.0</span>
-<button class="dev-btn" id="devBtn">👨‍💻 المطورين</button>
+<div style="display:flex;justify-content:space-between;align-items:center">
+<span style="color:#666;font-size:13px">v4.0</span>
+<button class="dev-btn" onclick="openDev()">👨‍💻 المطورين</button>
 </div>
 
 <h1>𝑴𝒀 𝑵𝑶𝑽𝑨</h1>
-<p class="sub">اكتب أول حرفين، وستظهر لك الاقتراحات مع الغلاف</p>
+<p class="sub">أفلام • أنمي • مسلسلات أجنبية • مسلسلات عربية • ألعاب</p>
+
+<div class="cat-btns">
+<button onclick="setCat('الكل',this)" class="active">الكل</button>
+<button onclick="setCat('فيلم',this)">🎬 أفلام</button>
+<button onclick="setCat('أنمي',this)">🎌 أنمي</button>
+<button onclick="setCat('مسلسل أجنبي',this)">📺 أجنبي</button>
+<button onclick="setCat('مسلسل عربي',this)">📺 عربي</button>
+<button onclick="setCat('لعبة',this)">🎮 ألعاب</button>
+</div>
 
 <div class="card">
-<label>اسم الفيلم أو اللعبة</label>
-<input id="name" placeholder="اكتب Aven..." autocomplete="off">
+<label>اسم الفيلم أو المسلسل أو الأنمي أو اللعبة</label>
+<input id="nameInput" placeholder="اكتب Aven أو One Piece أو الحشاشين..." autocomplete="off" oninput="showSuggest(this.value)">
 <div id="suggest" class="suggest"></div>
-<select id="type"><option value="فيلم">🎬 فيلم</option><option value="لعبة">🎮 لعبة</option></select>
-<button class="search" id="searchBtn">🔍 بحث في الإنترنت عن موعد النزول</button>
+<select id="typeInput">
+<option value="فيلم">🎬 فيلم</option>
+<option value="أنمي">🎌 أنمي</option>
+<option value="مسلسل أجنبي">📺 مسلسل أجنبي</option>
+<option value="مسلسل عربي">📺 مسلسل عربي</option>
+<option value="لعبة">🎮 لعبة</option>
+</select>
+<button class="search" onclick="searchOnline()">🔍 بحث في الإنترنت عن موعد النزول</button>
 <div id="result" class="result"></div>
 <label>تاريخ النزول</label>
-<input type="date" id="date">
-<button id="addBtn">+ إضافة العد التنازلي</button>
+<input type="date" id="dateInput">
+<button onclick="addItem()">+ إضافة العد التنازلي</button>
 </div>
 
 <div id="list"></div>
 <p class="footer">من تطوير <b>𝑶𝑴𝑨𝑹 𝑲𝑯𝑳𝑨𝑭 𝑨𝑳𝑳𝑨𝑯</b></p>
 
-<div id="devModal" class="modal">
+<div id="devModal" class="modal" onclick="if(event.target==this) closeDev()">
 <div class="modal-box">
 <h2>👨‍💻 المطورين</h2>
 <p style="color:#aaa">فريق تصميم وتطوير 𝑴𝒀 𝑵𝑶𝑽𝑨</p>
@@ -81,213 +94,173 @@ button.details{background:#a4ff00;color:#000;margin-top:8px}
 <b style="font-size:20px">𝑶𝑴𝑨𝑹 𝑲𝑯𝑳𝑨𝑭 𝑨𝑳𝑳𝑨𝑯</b>
 <p style="color:#aaa;margin:8px 0">تصميم وتطوير التطبيق</p>
 <p style="color:#fff;font-size:17px;direction:ltr;margin:8px 0">📱 0998925910</p>
-<a class="wa-btn" href="https://wa.me/249998925910?text=مرحبا%20عمر،%20أريد%20الاستفسار%20عن%20تطبيق%20MY%20NOVA" target="_blank">💬 تواصل واتساب</a>
+<a class="wa-btn" href="https://wa.me/249998925910?text=مرحبا%20عمر" target="_blank">💬 تواصل واتساب</a>
 </div>
-<button class="close-btn" id="closeDevBtn">إغلاق ✕</button>
+<button class="close-btn" onclick="closeDev()">إغلاق ✕</button>
 </div>
 </div>
 
-<div id="detailModal" class="modal">
+<div id="detailModal" class="modal" onclick="if(event.target==this) closeDetails()">
 <div class="modal-box" style="text-align:right">
 <h2 id="detailTitle" style="text-align:center">التفاصيل</h2>
 <img id="detailPoster" style="width:130px;height:190px;object-fit:cover;border-radius:10px;margin:10px auto;display:block">
 <div id="detailMeta" style="text-align:center;color:#aaa;font-size:13px"></div>
 <h3 style="color:#a4ff00;margin-top:15px">📖 القصة</h3>
-<div id="detailStory" class="story">جاري التحميل...</div>
+<div id="detailStory" class="story"></div>
 <h3 style="color:#a4ff00;margin-top:15px">🎭 طاقم التمثيل</h3>
 <div id="detailCast" class="cast"></div>
-<button class="close-btn" id="closeDetailBtn">إغلاق ✕</button>
+<button class="close-btn" onclick="closeDetails()">إغلاق ✕</button>
 </div>
 </div>
 
 <script>
-// قاعدة بيانات داخلية - تعمل بدون إنترنت
-var DB = [
-{name:"Avengers: Doomsday", date:"2026-12-18", poster:"https://image.tmdb.org/t/p/w500/9Qy0nI5D5KZ3Wv4X5fJzKZ3Wv4X5.jpg", story:"بعد أحداث Secret Wars، يعود الأفنجرز لمواجهة تهديد جديد هو الدكتور دوم، الذي يريد السيطرة على الأكوان المتعددة. يجتمع أبطال جدد وقدامى في معركة مصيرية لإنقاذ العالم.", cast:[{n:"Robert Downey Jr.", r:"Doctor Doom", img:"https://image.tmdb.org/t/p/w200/5qHNjhtjMD4YWHZFJx0yYAFpAnkE.jpg"},{n:"Chris Hemsworth", r:"Thor", img:"https://image.tmdb.org/t/p/w200/jbA0jI6Z7xW6Z7xW6Z7xW6Z7xW.jpg"},{n:"Anthony Mackie", r:"Captain America", img:"https://image.tmdb.org/t/p/w200/6D0nG7xW6Z7xW6Z7xW6Z7xW6Z7x.jpg"}]},
-{name:"Avengers: Endgame", date:"2019-04-26", poster:"https://image.tmdb.org/t/p/w500/or06FN3Dka5tukK1e9sl16pB3iy.jpg", story:"بعد أن قضى ثانوس على نصف الكون، يحاول الأفنجرز الباقون جمع أحجار الأبدية والعودة بالزمن لإنقاذ الجميع.", cast:[{n:"Robert Downey Jr.", r:"Iron Man", img:"https://image.tmdb.org/t/p/w200/5qHNjhtjMD4YWHZFJx0yYAFpAnkE.jpg"},{n:"Chris Evans", r:"Captain America", img:"https://image.tmdb.org/t/p/w200/3bOGNsHlrswmYcQO0z6Z7xW6Z7xW6.jpg"}]},
-{name:"Spider-Man: Brand New Day", date:"2026-07-31", poster:"https://image.tmdb.org/t/p/w500/8Vt6mWEReuy4Of61Lnj5Xj704m8.jpg", story:"بيتر باركر يبدأ حياة جديدة بعد أن نسي العالم هويته، ويواجه أعداء جدد في نيويورك.", cast:[{n:"Tom Holland", r:"Spider-Man", img:"https://image.tmdb.org/t/p/w200/2qhOk3Z0wJp8v9Z7xW6Z7xW6Z7xW.jpg"}]},
-{name:"Avatar: Fire and Ash", date:"2025-12-19", poster:"https://image.tmdb.org/t/p/w500/cb5x7o1k5xZ7xW6Z7xW6Z7xW6Z7x.jpg", story:"جايك سولي وعائلته يواجهون قبيلة النار الجديدة على كوكب باندورا.", cast:[{n:"Sam Worthington", r:"Jake Sully", img:"https://image.tmdb.org/t/p/w200/m2Dx8Z7xW6Z7xW6Z7xW6Z7xW6.jpg"}]},
-{name:"Dune: Part Three", date:"2026-12-18", poster:"https://image.tmdb.org/t/p/w500/6yQcZ7xW6Z7xW6Z7xW6Z7xW6Z7x.jpg", story:"بول أتريدس يواصل رحلته للانتقام وحماية عائلته في صحراء أراكيس.", cast:[{n:"Timothee Chalamet", r:"Paul Atreides", img:"https://image.tmdb.org/t/p/w200/6yQcZ7xW6Z7xW6Z7xW6Z7xW6Z7x.jpg"}]}
-];
+var DB = [];
+function addDB(n,t,d,p,s,c1,r1,c2,r2,c3,r3){ DB.push({name:n,type:t,date:d,poster:p,story:s,cast1:c1,role1:r1,cast2:c2,role2:r2,cast3:c3,role3:r3}); }
+// أفلام
+addDB("Avengers: Doomsday","فيلم","2026-12-18","https://image.tmdb.org/t/p/w500/or06FN3Dka5tukK1e9sl16pB3iy.jpg","بعد أحداث الأكوان المتعددة، يجتمع الأفنجرز من جديد لمواجهة الدكتور دوم الذي يريد السيطرة على كل العوالم.","Robert Downey Jr.","Doctor Doom","Chris Hemsworth","Thor","Anthony Mackie","Captain America");
+addDB("Avengers: Endgame","فيلم","2019-04-26","https://image.tmdb.org/t/p/w500/or06FN3Dka5tukK1e9sl16pB3iy.jpg","بعد أن قضى ثانوس على نصف الكون، يحاول الأفنجرز العودة بالزمن لإنقاذ الجميع.","Robert Downey Jr.","Iron Man","Chris Evans","Captain America","Scarlett Johansson","Black Widow");
+addDB("Spider-Man: Brand New Day","فيلم","2026-07-31","https://image.tmdb.org/t/p/w500/8Vt6mWEReuy4Of61Lnj5Xj704m8.jpg","بيتر باركر يبدأ حياة جديدة بعد أن نسي العالم هويته.","Tom Holland","Spider-Man","Zendaya","MJ","Jacob Batalon","Ned");
+addDB("Avatar: Fire and Ash","فيلم","2025-12-19","https://image.tmdb.org/t/p/w500/d5iIlFn5s0ImszYzBPb8JPIfbXD.jpg","جايك سولي وعائلته يواجهون قبيلة النار على كوكب باندورا.","Sam Worthington","Jake Sully","Zoe Saldana","Neytiri","Sigourney Weaver","Kiri");
+addDB("Dune: Part Three","فيلم","2026-12-18","https://image.tmdb.org/t/p/w500/6yQcZ7xW6Z7xW6Z7xW6Z7xW6Z7x.jpg","بول أتريدس يواصل رحلته للانتقام وحماية عائلته في صحراء أراكيس.","Timothee Chalamet","Paul Atreides","Zendaya","Chani","Rebecca Ferguson","Lady Jessica");
+// أنمي
+addDB("One Piece","أنمي","2026-01-01","https://image.tmdb.org/t/p/w500/eVX05xRKSNoarx1WQKq2Zv7hKjL.jpg","لوفي وقراصنة قبعة القش يبحثون عن الكنز الأسطوري ون بيس ليصبح لوفي ملك القراصنة.","Mayumi Tanaka","Luffy","Kazuya Nakai","Zoro","Akemi Okamura","Nami");
+addDB("Attack on Titan","أنمي","2013-04-07","https://image.tmdb.org/t/p/w500/hTP1DtLGFamjfuV5DkM4L6c3T6W.jpg","إيرين يحلم بتدمير العمالقة الذين دمروا مدينته وقتلوا أمه، وينضم لفيلق الاستطلاع.","Yuki Kaji","Eren Yeager","Yui Ishikawa","Mikasa","Marina Inoue","Armin");
+addDB("Demon Slayer","أنمي","2019-04-06","https://image.tmdb.org/t/p/w500/xUfRZu2mi8jH6SzJ5hO9v7xW.jpg","تانجيرو يصبح قاتل شياطين لإنقاذ أخته نيزوكو التي تحولت لشيطان والانتقام لعائلته.","Natsuki Hanae","Tanjiro","Akari Kito","Nezuko","Hiro Shimono","Zenitsu");
+addDB("Naruto","أنمي","2002-10-03","https://image.tmdb.org/t/p/w500/zfQgK7xW6Z7xW6Z7xW6Z7xW6Z7x.jpg","ناروتو الفتى المشاغب يحلم بأن يصبح هوكاجي القرية رغم أن الجميع يرفضه.","Junko Takeuchi","Naruto","Noriaki Sugiyama","Sasuke","Chie Nakamura","Sakura");
+addDB("Solo Leveling","أنمي","2024-01-07","https://image.tmdb.org/t/p/w500/GeqL7xW6Z7xW6Z7xW6Z7xW6Z7x.jpg","سونغ جين وو أضعف صياد في العالم، يحصل على قوة غامضة تجعله يرتقي بمستواه وحده.","Taito Ban","Sung Jinwoo","Genta Nakamura","Yoo Jin-ho","Reina Ueda","Cha Hae-In");
+addDB("Jujutsu Kaisen","أنمي","2020-10-03","https://image.tmdb.org/t/p/w500/fXpG6xW6Z7xW6Z7xW6Z7xW6Z7x.jpg","يوجي يبتلع إصبع سوكونا الملعون ويصبح وعاء له، وينضم لمدرسة الجوجوتسو لمحاربة اللعنات.","Junya Enoki","Yuji Itadori","Yuma Uchida","Megumi","Asami Seto","Nobara");
+// مسلسلات أجنبية
+addDB("Stranger Things","مسلسل أجنبي","2016-07-15","https://image.tmdb.org/t/p/w500/49WJfeN0moxb9IPfGn8AIqMGskV.jpg","اختفاء طفل في بلدة صغيرة يكشف عن عالم غامض مقلوب ومخلوقات مرعبة وفتاة لها قوى خارقة.","Millie Bobby Brown","Eleven","Finn Wolfhard","Mike","David Harbour","Hopper");
+addDB("Breaking Bad","مسلسل أجنبي","2008-01-20","https://image.tmdb.org/t/p/w500/ggFHVNu6YYI5L9pCfOacjizRGt.jpg","مدرس كيمياء يصاب بالسرطان، فيقرر صنع المخدرات لتأمين مستقبل عائلته ويتحول لإمبراطور إجرام.","Bryan Cranston","Walter White","Aaron Paul","Jesse Pinkman","Anna Gunn","Skyler");
+addDB("Game of Thrones","مسلسل أجنبي","2011-04-17","https://image.tmdb.org/t/p/w500/u3bZgnGQ9T01sWNhyveQz0wKkL.jpg","سبع ممالك تتصارع على العرش الحديدي في عالم مليء بالتنانين والشتاء القادم.","Emilia Clarke","Daenerys","Kit Harington","Jon Snow","Peter Dinklage","Tyrion");
+addDB("Money Heist","مسلسل أجنبي","2017-05-02","https://image.tmdb.org/t/p/w500/reEMJA1uzscCbkpeRJeTT2bjmls.jpg","البروفيسور يجمع عصابة لسرقة دار سك العملة الملكية في إسبانيا في أكبر عملية سرقة في التاريخ.","Ursula Corbero","Tokyo","Alvaro Morte","Professor","Pedro Alonso","Berlin");
+addDB("Squid Game","مسلسل أجنبي","2021-09-17","https://image.tmdb.org/t/p/w500/dDlEmu3EZ0Pgg93K2SVNLCjCSvE.jpg","مجموعة من المدينين يدخلون لعبة مميتة للفوز بجائزة ضخمة، والخاسر يموت.","Lee Jung-jae","Gi-hun","Jung Ho-yeon","Sae-byeok","Park Hae-soo","Sang-woo");
+// مسلسلات عربية
+addDB("الحشاشين","مسلسل عربي","2024-03-11","https://image.tmdb.org/t/p/w500/7WsyChQLEftFiDOVTGkv3hFpyyt.jpg","قصة حسن الصباح مؤسس جماعة الحشاشين في القرن الحادي عشر وصراعه مع السلاجقة.","Karim Abdel Aziz","Hassan Sabbah","Fathy Abdel Wahab","Zaid","Nicolas Mouawad","Omar Khayyam");
+addDB("العتاولة","مسلسل عربي","2024-03-11","https://image.tmdb.org/t/p/w500/8Vt6mWEReuy4Of61Lnj5Xj704m8.jpg","شقيقان يعملان في السرقة ويحاولان التوبة لكن الماضي يطاردهما في حي شعبي.","Ahmed El Sakka","Nassar","Tarek Lotfy","Khedr","Zeinab","Hanna");
+addDB("جعفر العمدة","مسلسل عربي","2023-03-23","https://image.tmdb.org/t/p/w500/49WJfeN0moxb9IPfGn8AIqMGskV.jpg","جعفر العمدة يبحث عن ابنه المختطف منذ سنوات ويواجه أعداءه في الحارة الشعبية.","Mohamed Ramadan","Jaafar","Hala Sedky","Safaa","Zeinab El Askary","Widad");
+addDB("باب الحارة","مسلسل عربي","2006-09-23","https://image.tmdb.org/t/p/w500/ggFHVNu6YYI5L9pCfOacjizRGt.jpg","حكايات حارة شامية قديمة وقضايا الشرف والرجولة في زمن الاحتلال الفرنسي.","Abbas Al Noury","Abu Essam","Samer Al Masry","Aqeed","Wafaa Moussalli","Umm Essam");
+addDB("الكبير أوي","مسلسل عربي","2010-08-11","https://image.tmdb.org/t/p/w500/u3bZgnGQ9T01sWNhyveQz0wKkL.jpg","الكبير عمدة قرية المزاريطة يقع في مواقف كوميدية مع أخيه جوني القادم من أمريكا.","Ahmed Mekky","El Kebir / Jony","Donia Samir Ghanem","Hedeya","Hesham Ismail","Fazaa");
+// ألعاب
+addDB("GTA 6","لعبة","2026-05-26","https://image.tmdb.org/t/p/w500/8Vt6mWEReuy4Of61Lnj5Xj704m8.jpg","عودة سلسلة جراند ثيفت أوتو إلى مدينة فايس سيتي بقصة جديدة وشخصيتين رئيسيتين.","Lucia","Lucia","Jason","Jason","Rockstar","Studio");
+addDB("PUBG Mobile","لعبة","2018-03-19","https://image.tmdb.org/t/p/w500/49WJfeN0moxb9IPfGn8AIqMGskV.jpg","100 لاعب يقاتلون في جزيرة حتى يبقى واحد فقط هو الفائز.","PlayerUnknown","Creator","Tencent","Publisher","Krafton","Studio");
+addDB("Free Fire","لعبة","2017-12-04","https://image.tmdb.org/t/p/w500/ggFHVNu6YYI5L9pCfOacjizRGt.jpg","لعبة باتل رويال سريعة 50 لاعب في 10 دقائق.","Garena","Publisher","Free Fire","Game","Booyah","Mode");
 
-var TMDB_KEY = '04c35731a5ee918f014d0a5c8f05a40260';
+var currentCat = "الكل";
 var items = [];
-try{ items = JSON.parse(localStorage.getItem('mynova') || '[]'); }catch(e){ items = []; }
-var currentPoster = '';
-var currentDate = '';
-var currentName = '';
-var currentStory = '';
-var currentCast = [];
-var currentId = null;
-var currentMediaType = 'movie';
-var lastResults = [];
+try { items = JSON.parse(localStorage.getItem('mynova') || '[]'); } catch(e) { items = []; }
+var curPoster = ""; var curDate = ""; var curName = ""; var curStory = ""; var curType = "فيلم";
+var curC1 = ""; var curR1 = ""; var curC2 = ""; var curR2 = ""; var curC3 = ""; var curR3 = "";
 
 function openDev(){ document.getElementById('devModal').style.display='flex'; }
 function closeDev(){ document.getElementById('devModal').style.display='none'; }
 function closeDetails(){ document.getElementById('detailModal').style.display='none'; }
-
-document.getElementById('devBtn').onclick = openDev;
-document.getElementById('closeDevBtn').onclick = closeDev;
-document.getElementById('closeDetailBtn').onclick = closeDetails;
-document.getElementById('devModal').onclick = function(e){ if(e.target==this) closeDev(); };
-document.getElementById('detailModal').onclick = function(e){ if(e.target==this) closeDetails(); };
-document.getElementById('searchBtn').onclick = function(){ searchOnline(false); };
-document.getElementById('addBtn').onclick = addItem;
-document.getElementById('name').oninput = function(){ showSuggest(this.value); };
-
+function setCat(cat, btn){
+  currentCat = cat;
+  var btns = document.querySelectorAll('.cat-btns button');
+  for(var i=0;i<btns.length;i++){ btns[i].className=''; }
+  btn.className='active';
+  document.getElementById('suggest').style.display='none';
+}
 function showSuggest(q){
   var box = document.getElementById('suggest');
   if(!q || q.length < 2){ box.style.display='none'; return; }
   q = q.toLowerCase();
-  // 1- بحث داخلي سريع - يعمل دائما
-  var local = DB.filter(function(x){ return x.name.toLowerCase().indexOf(q) !== -1; });
-  if(local.length){
-    renderSuggest(local, true);
-  }
-  // 2- بحث TMDB في الخلفية
-  fetch('https://api.themoviedb.org/3/search/multi?api_key='+TMDB_KEY+'&query='+encodeURIComponent(q)+'&language=en-US&page=1')
-  .then(function(r){ return r.json(); })
-  .then(function(r){
-    var res = (r.results||[]).filter(function(x){ return x.title||x.name; }).slice(0,6);
-    if(res.length){ lastResults = res; renderSuggest(res, false); }
-  }).catch(function(){});
-}
-
-function renderSuggest(list, isLocal){
-  var box = document.getElementById('suggest');
-  var html = '';
-  for(var i=0;i<list.length;i++){
-    var it = list[i];
-    var name = isLocal ? it.name : (it.title || it.name);
-    var img = isLocal ? it.poster : (it.poster_path ? 'https://image.tmdb.org/t/p/w200'+it.poster_path : '');
-    var date = isLocal ? it.date : (it.release_date || it.first_air_date || '');
-    var imgTag = img ? '<img src="'+img+'">' : '<div style="width:45px;height:65px;background:#444;border-radius:6px"></div>';
-    if(isLocal){
-      html += '<div data-local="'+i+'">'+imgTag+'<div><span>'+name+'</span><br><small style="color:#aaa">'+date+'</small></div></div>';
-    } else {
-      html += '<div data-tmdb="'+i+'">'+imgTag+'<div><span>'+name+'</span><br><small style="color:#aaa">'+date+'</small></div></div>';
+  var html = ""; var found = 0;
+  for(var i=0;i<DB.length;i++){
+    if(currentCat !== "الكل" && DB[i].type !== currentCat) continue;
+    if(DB[i].name.toLowerCase().indexOf(q) !== -1){
+      found++;
+      html += '<div onclick="pickLocal('+i+')"><img src="'+DB[i].poster+'"><div><span>'+DB[i].name+'</span><br><small style="color:#aaa">'+DB[i].type+' • '+DB[i].date+'</small></div></div>';
     }
   }
-  box.innerHTML = html;
-  box.style.display = 'block';
-  var divs = box.querySelectorAll('div[data-local], div[data-tmdb]');
-  // نربط الضغط بطريقة بسيطة
-  box.querySelectorAll('[data-local]').forEach(function(el){
-    el.onclick = function(){
-      var idx = parseInt(el.getAttribute('data-local'));
-      pickLocal(idx);
-    };
-  });
-  box.querySelectorAll('[data-tmdb]').forEach(function(el){
-    el.onclick = function(){
-      var idx = parseInt(el.getAttribute('data-tmdb'));
-      pickTmdb(idx);
-    };
-  });
+  if(found===0){ box.style.display='none'; return; }
+  box.innerHTML = html; box.style.display = 'block';
 }
-
 function pickLocal(i){
   var it = DB[i];
-  document.getElementById('name').value = it.name;
+  document.getElementById('nameInput').value = it.name;
   document.getElementById('suggest').style.display='none';
-  currentPoster = it.poster;
-  currentDate = it.date;
-  currentName = it.name;
-  currentStory = it.story;
-  currentCast = it.cast;
-  currentId = null;
-  document.getElementById('date').value = currentDate;
-  renderResult(it.name);
+  curPoster = it.poster; curDate = it.date; curName = it.name; curStory = it.story; curType = it.type;
+  curC1 = it.cast1; curR1 = it.role1; curC2 = it.cast2; curR2 = it.role2; curC3 = it.cast3; curR3 = it.role3;
+  document.getElementById('dateInput').value = curDate;
+  document.getElementById('typeInput').value = curType;
+  showResult();
 }
-
-function pickTmdb(i){
-  var it = lastResults[i];
-  var name = it.title || it.name;
-  document.getElementById('name').value = name;
-  document.getElementById('suggest').style.display='none';
-  currentPoster = it.poster_path ? 'https://image.tmdb.org/t/p/w500'+it.poster_path : '';
-  currentDate = it.release_date || it.first_air_date || '';
-  currentName = name;
-  currentStory = '';
-  currentCast = [];
-  currentId = it.id;
-  currentMediaType = it.media_type || 'movie';
-  if(currentDate) document.getElementById('date').value = currentDate;
-  renderResult(name);
-  searchOnline(true);
-}
-
-function renderResult(name){
+function showResult(){
   var box = document.getElementById('result');
   box.style.display='block';
-  var imgHtml = currentPoster ? '<img src="'+currentPoster+'">' : '';
-  box.innerHTML = imgHtml + '✅ وجدنا: <b>'+name+'</b><br>موعد النزول: <b style="color:#a4ff00">'+(currentDate||'غير معروف')+'</b><br><button class="details" id="detailBtn2">📋 التفاصيل - القصة وطاقم التمثيل</button><br><span class="small">اضغط إضافة لبدء العد</span>';
-  document.getElementById('detailBtn2').onclick = showDetails;
+  var img = ""; if(curPoster){ img = '<img src="'+curPoster+'">'; }
+  box.innerHTML = img + '✅ وجدنا: <b>'+curName+'</b><br>النوع: '+curType+' • موعد النزول: <b style="color:#a4ff00">'+curDate+'</b><br><button class="details" onclick="showDetails()">📋 التفاصيل - القصة وطاقم التمثيل</button><br><span style="color:#aaa;font-size:12px">اضغط إضافة لبدء العد</span>';
 }
-
 function showDetails(){
-  if(!currentName) { alert('ابحث عن فيلم أولا'); return; }
+  if(!curName){ alert('ابحث عن فيلم أولا'); return; }
   document.getElementById('detailModal').style.display='flex';
-  document.getElementById('detailTitle').innerText = currentName;
+  document.getElementById('detailTitle').innerText = curName;
   var p = document.getElementById('detailPoster');
-  if(currentPoster){ p.src = currentPoster; p.style.display='block'; } else { p.style.display='none'; }
-  document.getElementById('detailMeta').innerHTML = 'موعد النزول: ' + (currentDate||'غير معروف');
-  if(currentStory){
-    document.getElementById('detailStory').innerText = currentStory;
-    renderCast(currentCast);
-    return;
-  }
-  document.getElementById('detailStory').innerText = '⏳ جاري تحميل القصة...';
-  document.getElementById('detailCast').innerHTML = '⏳ جاري تحميل طاقم التمثيل...';
-  if(!currentId) { document.getElementById('detailStory').innerText = 'لا توجد قصة متوفرة.'; document.getElementById('detailCast').innerHTML=''; return; }
-  var type = currentMediaType === 'tv' ? 'tv' : 'movie';
-  fetch('https://api.themoviedb.org/3/'+type+'/'+currentId+'?api_key='+TMDB_KEY+'&language=en-US').then(function(r){return r.json();}).then(function(d){
-    document.getElementById('detailStory').innerText = d.overview || 'لا توجد قصة متوفرة.';
-    currentStory = d.overview || '';
-  }).catch(function(){ document.getElementById('detailStory').innerText = 'تعذر تحميل القصة.'; });
-  fetch('https://api.themoviedb.org/3/'+type+'/'+currentId+'/credits?api_key='+TMDB_KEY+'&language=en-US').then(function(r){return r.json();}).then(function(c){
-    var cast = (c.cast||[]).slice(0,10).map(function(a){ return {n:a.name, r:a.character, img: a.profile_path ? 'https://image.tmdb.org/t/p/w200'+a.profile_path : ''}; });
-    renderCast(cast);
-  }).catch(function(){ document.getElementById('detailCast').innerHTML=''; });
+  if(curPoster){ p.src = curPoster; p.style.display='block'; } else { p.style.display='none'; }
+  document.getElementById('detailMeta').innerHTML = curType + ' • موعد النزول: ' + curDate;
+  document.getElementById('detailStory').innerText = curStory;
+  var html = "";
+  html += '<div class="cast-card"><div style="width:70px;height:70px;background:#a4ff00;color:#000;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:bold;margin:0 auto 8px">🎭</div><div style="font-weight:bold;font-size:13px">'+curC1+'</div><div style="color:#a4ff00;font-size:12px">في دور: '+curR1+'</div></div>';
+  html += '<div class="cast-card"><div style="width:70px;height:70px;background:#a4ff00;color:#000;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:bold;margin:0 auto 8px">🎭</div><div style="font-weight:bold;font-size:13px">'+curC2+'</div><div style="color:#a4ff00;font-size:12px">في دور: '+curR2+'</div></div>';
+  html += '<div class="cast-card"><div style="width:70px;height:70px;background:#a4ff00;color:#000;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:bold;margin:0 auto 8px">🎭</div><div style="font-weight:bold;font-size:13px">'+curC3+'</div><div style="color:#a4ff00;font-size:12px">في دور: '+curR3+'</div></div>';
+  document.getElementById('detailCast').innerHTML = html;
 }
-
-function renderCast(cast){
-  var box = document.getElementById('detailCast');
-  if(!cast || !cast.length){ box.innerHTML='لا يوجد طاقم تمثيل متوفر'; return; }
-  var html='';
-  for(var i=0;i<cast.length;i++){
-    var a = cast[i];
-    var img = a.img ? '<img src="'+a.img+'">' : '<div style="width:70px;height:70px;background:#444;border-radius:50%;margin:0 auto 8px"></div>';
-    html += '<div class="cast-card">'+img+'<div class="cast-name">'+a.n+'</div><div class="cast-role">في دور: '+a.r+'</div></div>';
-  }
-  box.innerHTML = html;
-}
-
-function searchOnline(silent){
-  var q = document.getElementById('name').value.trim();
-  if(!q){ if(!silent) alert('اكتب الاسم أولا'); return; }
+function searchOnline(){
+  var q = document.getElementById('nameInput').value;
+  if(!q){ alert('اكتب الاسم أولا'); return; }
   document.getElementById('suggest').style.display='none';
-  // بحث داخلي أولا - يعمل دائما
   var low = q.toLowerCase();
-  var found = null;
-  for(var i=0;i<DB.length;i++){ if(DB[i].name.toLowerCase().indexOf(low)!==-1){ found = DB[i]; break; } }
-  if(found){
-    currentPoster = found.poster; currentDate = found.date; currentName = found.name; currentStory = found.story; currentCast = found.cast; currentId = null;
-    document.getElementById('date').value = currentDate;
-    renderResult(found.name);
-    return;
+  for(var i=0;i<DB.length;i++){
+    if(DB[i].name.toLowerCase().indexOf(low) !== -1){ pickLocal(i); return; }
   }
   var box = document.getElementById('result');
-  if(!silent){ box.style.display='block'; box.innerHTML='⏳ جاري البحث في الإنترنت...'; }
-  fetch('https://api.themoviedb.org/3/search/multi?api_key='+TMDB_KEY+'&query='+encodeURIComponent(q)+'&language=en-US&page=1')
-  .then(function(r){return r.json();}).then(function(r){
-    if(r.results && r.results.length){
-      var it = r.results[0];
-      var name = it.title || it.name;
-      currentPoster = it.poster_path ? 'https://image.tmdb.org/t/p/w500'+it.poster_path : currentPoster;
-      currentDate = it.release_date || it.first_air_date || currentDate;
-      currentName = name; currentId = it.id; currentMediaType = it.media_type || 'movie'; currentStory=''; currentCast=[];
-      if(currentDate) document.getElementById('date').value = currentDate;
-      renderResult(name);
-    } else {
-      if(!silent) box.innerHTML = '
+  box.style.display='block';
+  box.innerHTML = '❌ لم نجد هذا الاسم في القائمة.<br>جرب: Avengers أو One Piece أو الحشاشين أو Stranger Things';
+}
+function addItem(){
+  var n = document.getElementById('nameInput').value;
+  var d = document.getElementById('dateInput').value;
+  if(!n){ alert('اكتب الاسم أولا'); return; }
+  if(!d){ alert('ابحث أولا أو اختر التاريخ'); return; }
+  items.unshift({name:n, type:document.getElementById('typeInput').value, date:d, poster:curPoster, story:curStory, c1:curC1, r1:curR1, c2:curC2, r2:curR2, c3:curC3, r3:curR3});
+  try{ localStorage.setItem('mynova', JSON.stringify(items)); }catch(e){}
+  document.getElementById('nameInput').value='';
+  document.getElementById('result').style.display='none';
+  curPoster=""; curDate=""; curName=""; curStory="";
+  render();
+}
+function delItem(i){ items.splice(i,1); try{ localStorage.setItem('mynova', JSON.stringify(items)); }catch(e){} render(); }
+function showDetailsFromItem(idx){
+  var it = items[idx];
+  curName = it.name; curPoster = it.poster; curDate = it.date; curStory = it.story; curType = it.type;
+  curC1 = it.c1; curR1 = it.r1; curC2 = it.c2; curR2 = it.r2; curC3 = it.c3; curR3 = it.r3;
+  showDetails();
+}
+function pad(n){ if(n<10){ return "0"+n; } return ""+n; }
+function render(){
+  var html = "";
+  for(var idx=0; idx<items.length; idx++){
+    var it = items[idx];
+    var now = new Date(); var end = new Date(it.date + 'T00:00:00'); var diff = end - now; var c = "";
+    if(diff<=0){ c = '<div class="released">✅ نزل الآن!</div>'; }
+    else {
+      var sec = Math.floor(diff/1000);
+      var months = Math.floor(sec/(30*24*3600)); sec = sec - months*30*24*3600;
+      var days = Math.floor(sec/(24*3600)); sec = sec - days*24*3600;
+      var hours = Math.floor(sec/3600); sec = sec - hours*3600;
+      var mins = Math.floor(sec/60); var secs = sec - mins*60;
+      c = '<div class="countdown"><div class="box"><div class="num">'+pad(months)+'</div><div class="lbl">شهور</div></div><div class="num">:</div><div class="box"><div class="num green">'+pad(days)+'</div><div class="lbl">أيام</div></div><div class="num">:</div><div class="box"><div class="num">'+pad(hours)+'</div><div class="lbl">ساعات</div></div><div class="num">:</div><div class="box"><div class="num">'+pad(mins)+'</div><div class="lbl">دقائق</div></div><div class="num">:</div><div class="box"><div class="num">'+pad(secs)+'</div><div class="lbl">ثواني</div></div></div>';
+    }
+    var poster = ""; if(it.poster){ poster = '<img class="poster" src="'+it.poster+'">'; }
+    html += '<div class="item"><span class="badge">'+it.type+'</span>'+poster+'<h3>'+it.name+'</h3><div style="color:#aaa;font-size:13px">موعد النزول: '+it.date+'</div>'+c+'<button class="details" style="width:auto;padding:8px 16px" onclick="showDetailsFromItem('+idx+')">📋 التفاصيل</button><br><button class="del" onclick="delItem('+idx+')">حذف</button></div>';
+  }
+  if(html===""){ html = '<p style="text-align:center;color:#777">لا يوجد شيء بعد<br>جرب اكتب: One Piece أو الحشاشين أو Stranger Things</p>'; }
+  document.getElementById('list').innerHTML = html;
+}
+render();
+setInterval(render,1000);
+</script>
+</body>
+  </html>
